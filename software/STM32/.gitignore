@@ -1,0 +1,19 @@
+# Archivos de compilacion
+build/
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+
+# Registros
+*.log
+
+# Cache de Python
+__pycache__/
+*.pyc
+
+# Entornos virtuales
+venv/
+.venv/
