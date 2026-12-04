@@ -1,0 +1,1146 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-tabla]{babel}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\geometry{margin=2.5cm}
+\onehalfspacing
+\graphicspath{{figuras/}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\hypersetup{
+colorlinks=true, linkcolor=black, urlcolor=blue, citecolor=black }
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection.}{0.5em}{}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    {\LARGE Universidad Católica San Pablo \par}
+    \vspace{0.5cm}
+    {\large Proyecto RUTAS 3.0 \par}
+    \vspace{2.5cm}
+    {\LARGE\bfseries
+    Informe de avance del proyecto RUTAS 3.0\par}
+    \vspace{0.5cm}
+    {\Large\bfseries Entregable 4\par}
+    \vspace{1cm}
+    {\large
+    Implementación de la arquitectura de control de Pedrobot
+    y reporte de visita de Pablobot al Museo de la Recoleta
+    \par}
+    \vspace{2cm}
+    {\large Emil Cuadros\par}
+    \vfill
+    {\large 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+\section{Introducción}
+
+La Universidad Católica San Pablo (UCSP), a través del proyecto RUTAS, viene desarrollando una línea de investigación orientada a la robótica social y a la implementación de sistemas robóticos capaces de desenvolverse en escenarios reales de interacción con personas.
+
+En su primera etapa, el proyecto estuvo orientado al desarrollo de robots guía para espacios turísticos y culturales, incorporando capacidades de navegación autónoma, representación semántica del conocimiento e interacción humano--robot. En este contexto surgió Pablobot, nombre asignado al robot humanoide Pepper, programado por el equipo de investigación para realizar actividades de orientación, comunicación e interacción con visitantes en museos de la ciudad de Arequipa.
+
+Posteriormente, RUTAS 2.0 amplió las capacidades de interacción de estas plataformas mediante la incorporación de mecanismos de reconocimiento de espacios, identificación de emociones, proxémica e intercambio de información entre robots. Actualmente, RUTAS 3.0 busca fortalecer las capacidades de acceso a información semántica, aprendizaje, inferencia y adaptación de los robots en diferentes contextos sociales y de servicio.
+
+Dentro de esta nueva etapa, el proyecto contempla tanto la continuidad de las evaluaciones de Pablobot como la incorporación de nuevas plataformas robóticas. Entre ellas se encuentra Pedrobot, cuyo desarrollo considera la integración de sistemas electrónicos, electromecánicos y computacionales que permitan disponer de una plataforma robótica móvil orientada a la interacción social y a la experimentación de nuevas arquitecturas de control.
+
+El presente informe se centra en la implementación de la arquitectura de control de Pedrobot, considerando la actualización de los componentes inicialmente definidos, la organización de sus conexiones físicas, la distribución de energía, la selección del cableado y el desarrollo de los mecanismos de comunicación y control necesarios para su integración dentro del entorno Robot Operating System 2 (ROS 2).
+
+La arquitectura considerada contempla una unidad principal de procesamiento basada en la ZED Box Orin, una unidad de procesamiento complementaria mediante Raspberry Pi 5 y un sistema de control de bajo nivel basado en el microcontrolador STM32. Estas unidades se integran con dispositivos de percepción, sensores de proximidad, motores de desplazamiento, servomotores, interfaces multimedia y sistemas de comunicación.
+
+El desarrollo comprende también la programación del microcontrolador para la adquisición y publicación de información de los sensores mediante micro-ROS, así como la implementación de mecanismos de control de los motores BLDC de la base móvil y la adquisición de información relacionada con su velocidad de rotación.
+
+De manera complementaria, el informe presenta el reporte correspondiente a la visita de Pablobot al Museo de la Recoleta realizada el 17 de noviembre de 2026, dando continuidad al estudio de su comportamiento energético y tomando como referencia los resultados documentados en los entregables anteriores.
+
+En conjunto, las actividades desarrolladas buscan contribuir a la consolidación de una infraestructura robótica heterogénea, modular y extensible, que permita incorporar nuevos dispositivos, funcionalidades y plataformas dentro del proyecto RUTAS 3.0.
+
+
+\section{Antecedentes}
+\label{sec:antecedentes}
+
+Durante los desarrollos previos del proyecto RUTAS 3.0 se realizaron diferentes actividades orientadas a la evaluación y mejora de las plataformas robóticas Pablobot y Pedrobot. En un primer lugar se realizó el análisis técnico y funcional de la interfaz de control de Pablobot, considerando su arquitectura de software, los módulos de navegación, percepción, actuación, interacción verbal y reconocimiento de emociones, así como la identificación de oportunidades de mejora en su organización e integración tecnológica \cite{entregable1}. En un segundo punto se implementó una herramienta de monitoreo energético basada en Python y ROS, destinada al registro del porcentaje de batería, corriente eléctrica y estado de carga o descarga de Pablobot durante su funcionamiento en el Museo de la Recoleta \cite{entregable2}. Posteriormente, se amplió este análisis mediante el registro y procesamiento de información energética correspondiente a nuevas visitas del robot al museo \cite{entregable3}.
+
+Respecto a Pedrobot, se desarrolló el análisis preliminar de su arquitectura electrónica, considerando la selección de componentes, los requerimientos eléctricos, la distribución de energía en dos dominios de alimentación de 36 V y 12 V, las características del cableado, los mecanismos de protección eléctrica y la realimentación de los motores BLDC. Asimismo, se trabajó en la evolución hacia una interfaz web unificada para la operación de Pablobot y Pedrobot, contemplando una arquitectura modular y adaptable a las características de ambas plataformas \cite{entregable3}. Estos trabajos constituyen la base del presente informe, en el cual se aborda la actualización e implementación de la arquitectura de control de Pedrobot, la incorporación del microcontrolador STM32F407ZGT6, la integración de los diferentes subsistemas mediante ROS 2 Humble y micro-ROS, y la continuidad de las actividades de evaluación de Pablobot en el Museo de la Recoleta.
+
+\section{Descripción de la plataforma robótica Pedrobot}
+\label{sec:descripcion_pedrobot}
+
+Pedrobot constituye una plataforma robótica móvil en desarrollo dentro del proyecto RUTAS 3.0, orientada a la integración de capacidades de percepción, desplazamiento, actuación e interacción social.
+
+Su diseño contempla una estructura de apariencia humanoide en la parte superior del cuerpo, conformada por una cabeza, un torso y dos brazos articulados, junto con una base móvil que proporciona los mecanismos necesarios para su desplazamiento.
+
+A diferencia de una plataforma robótica comercial completamente integrada, el desarrollo de Pedrobot requiere establecer la organización de sus componentes electrónicos y mecánicos, definir sus mecanismos de comunicación y desarrollar el software encargado de coordinar los diferentes subsistemas.
+
+Esta característica permite disponer de una mayor flexibilidad para incorporar nuevos dispositivos, modificar la arquitectura de control y desarrollar funcionalidades de acuerdo con los requerimientos de investigación del proyecto.
+
+La Figura~\ref{fig:distribucion_pedrobot} presenta el diseño general de Pedrobot y la distribución prevista de sus principales componentes internos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth,height=0.76\textheight,keepaspectratio]{figuras/Componentes pedrobot.png}
+    \caption{Diseño general de Pedrobot y distribución prevista de sus principales componentes electrónicos, computacionales y electromecánicos.}
+    \label{fig:distribucion_pedrobot}
+\end{figure}
+
+La organización física del robot puede dividirse en cuatro regiones principales: cabeza, torso, brazos articulados y base móvil.
+
+Cada una de estas regiones incorpora componentes específicos de acuerdo con las funcionalidades previstas y los requerimientos de procesamiento, alimentación y comunicación.
+
+
+\subsection{Sistema de cabeza e interacción audiovisual}
+
+La cabeza de Pedrobot contempla una pantalla Wisecoco de 9 pulgadas, una Raspberry Pi 5 y dos servomotores Dynamixel MX-64AT destinados a proporcionar movimientos articulados.
+
+La pantalla constituye uno de los elementos principales de interacción visual del robot, permitiendo representar información, expresiones faciales, animaciones y otros contenidos asociados a las actividades de interacción con los usuarios.
+
+La Raspberry Pi 5, equipada con 8 GB de memoria RAM, proporciona los recursos computacionales necesarios para gestionar esta interfaz visual, estableciendo comunicación con la unidad principal de procesamiento mediante la red interna del robot.
+
+Asimismo, se considera la incorporación de dos dispositivos de captación y reproducción de audio omnidireccional que permitan desarrollar mecanismos de comunicación verbal e interacción con las personas.
+
+Los dos servomotores ubicados en la cabeza permitirán implementar movimientos de orientación, contribuyendo a dirigir la atención del robot hacia diferentes posiciones del entorno.
+
+La combinación de estos elementos permitirá desarrollar una interfaz de interacción audiovisual que complemente las capacidades de comunicación y expresión del robot.
+
+
+\subsection{Sistema central de procesamiento e interacción}
+
+El torso de Pedrobot concentra parte de los principales componentes computacionales y de interacción del robot.
+
+Entre ellos se encuentra la ZED Box Orin, equipada con un módulo NVIDIA Jetson Orin NX de 16 GB de memoria RAM y una unidad de almacenamiento de 2 TB, considerada como la unidad principal de procesamiento del sistema.
+
+Esta unidad proporciona los recursos necesarios para la ejecución de ROS 2, el procesamiento de información sensorial y la coordinación de los diferentes subsistemas. Asimismo, su capacidad de procesamiento gráfico permitirá incorporar aplicaciones relacionadas con visión artificial, inteligencia artificial y procesamiento de información multimodal.
+
+El torso también contempla una pantalla táctil Waveshare de 15.6 pulgadas, destinada a proporcionar una interfaz adicional de comunicación con los usuarios.
+
+A través de esta pantalla se podrán presentar contenidos informativos, interfaces de interacción y aplicaciones relacionadas con las actividades que desempeñe el robot.
+
+El sistema central incorpora además una cámara estereoscópica Stereolabs ZED 2i, destinada a proporcionar información visual y de profundidad del entorno, las cuáles son útiles en el reconocimiento del entorno y navegación.
+
+Para establecer la comunicación entre las diferentes unidades de procesamiento, la arquitectura incorpora un router TP-Link Archer C64, encargado de proporcionar una infraestructura de red interna para los dispositivos del robot.
+
+
+\subsection{Sistema de brazos articulados}
+
+Pedrobot contempla dos brazos articulados, cada uno conformado por tres servomotores Dynamixel.
+
+La configuración establecida considera un servomotor MX-106 destinado a la articulación principal del hombro y dos servomotores MX-64AT para las articulaciones adicionales de cada brazo.
+
+En conjunto, el sistema de brazos dispone de seis servomotores, a los cuales se agregan los dos servomotores destinados al movimiento de la cabeza.
+
+\begin{table}[H]
+    \centering
+    \caption{Distribución de los servomotores considerados en Pedrobot.}
+    \label{tab:distribucion_servos}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Ubicación} & \textbf{MX-106} & \textbf{MX-64AT} & \textbf{Total} \\
+        \midrule
+        Brazo izquierdo & 1 & 2 & 3 \\
+        Brazo derecho & 1 & 2 & 3 \\
+        Cabeza & 0 & 2 & 2 \\
+        \midrule
+        \textbf{Total} & \textbf{2} & \textbf{6} & \textbf{8} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+La utilización de servomotores inteligentes permite plantear mecanismos de control de posición, velocidad y realimentación del estado de las articulaciones.
+
+Estas capacidades serán utilizadas para el desarrollo de movimientos expresivos, saludos, gestos y secuencias de interacción social.
+
+La comunicación con los servomotores se contempla mediante el módulo U2D2 y la placa U2D2 Power Hub Board, permitiendo establecer la conexión entre la unidad principal de procesamiento y el sistema de actuación mediante una interfaz TTL.
+
+La alimentación eléctrica de los ocho servomotores se contempla a partir del dominio de 36V, mediante una etapa de regulación que proporcione los 12V requeridos por el sistema de actuación.
+
+
+\subsection{Sistema de desplazamiento y percepción de proximidad}
+
+La base móvil constituye el subsistema responsable del desplazamiento de Pedrobot y proporciona soporte estructural a los demás componentes.
+
+El sistema de locomoción está conformado por dos motores BLDC de 36 V, integrados en las ruedas de la base y controlados individualmente mediante dos controladores JYQD-V7.3E2.
+
+La utilización de dos ruedas motrices con control independiente permite plantear un sistema de locomoción diferencial, mediante el cual será posible generar desplazamientos lineales, giros y trayectorias combinadas.
+
+Los motores incorporan sensores Hall que proporcionan información relacionada con la posición del rotor y permiten establecer mecanismos para determinar la velocidad de rotación de las ruedas.
+
+La adquisición de esta información constituye un elemento importante para el desarrollo de mecanismos de realimentación, control de velocidad y estimación del desplazamiento del robot.
+
+La base contempla también la incorporación de sensores destinados a la detección de objetos y obstáculos cercanos al robot.
+
+Para ello se consideran diferentes tecnologías de medición de distancia:
+
+\begin{itemize}
+    \item Cuatro sensores ultrasónicos US-100.
+    \item Cuatro sensores ópticos de distancia basados en tecnología Time-of-Flight (ToF).
+    \item Cuatro sensores infrarrojos Sharp GP2Y0E03.
+    \item Un sensor de escaneo láser RPLIDAR A3.
+\end{itemize}
+
+La utilización de diferentes tecnologías de medición permite obtener información complementaria sobre las características del entorno y constituye una base para el desarrollo de mecanismos de detección de obstáculos y asistencia a la navegación.
+
+Los doce sensores de proximidad se integran mediante el microcontrolador STM32 (STM32F407ZGT6), mientras que el sensor RPLIDAR A3 establece comunicación con la unidad principal de procesamiento.
+
+El STM32 incorpora una placa de expansión que facilita la conexión física de los sensores mediante conectores RJ45 y cables UTP. Asimismo, contempla un multiplexor TCA9548A para gestionar la comunicación con los sensores que utilizan el protocolo I2C.
+
+La información adquirida por estos dispositivos será publicada dentro del entorno ROS 2 mediante micro-ROS, permitiendo que otros nodos y aplicaciones puedan utilizar las mediciones obtenidas para el desarrollo de funcionalidades de percepción y navegación.
+
+
+\subsection{Sistema de almacenamiento y distribución energética}
+
+La arquitectura de Pedrobot considera dos fuentes principales de almacenamiento energético, ubicadas en la región inferior del robot.
+
+La primera corresponde a una batería de litio de 36V y 40Ah, destinada a los sistemas de actuación de mayor demanda eléctrica.
+
+Su capacidad energética nominal se obtiene mediante:
+
+\begin{equation}
+    E_{36} = 36 \times 40 = 1440 \ \mathrm{Wh}
+    \label{eq:energia36}
+\end{equation}
+
+La segunda corresponde a una batería de litio de 12V y 20Ah, destinada principalmente a los dispositivos de procesamiento, percepción, comunicación e interfaces.
+
+Su capacidad energética nominal corresponde a:
+
+\begin{equation}
+    E_{12} = 12 \times 20 = 240 \ \mathrm{Wh}
+    \label{eq:energia12}
+\end{equation}
+
+Por lo tanto, la capacidad energética nominal total considerada para la arquitectura de Pedrobot es:
+
+\begin{equation}
+    E_{\mathrm{total}} = E_{36} + E_{12}
+\end{equation}
+
+\begin{equation}
+    E_{\mathrm{total}} = 1440 + 240 = 1680 \ \mathrm{Wh}
+    \label{eq:energia_total}
+\end{equation}
+
+Este valor representa la capacidad nominal conjunta de almacenamiento energético y no corresponde necesariamente a la energía útil disponible durante el funcionamiento del robot.
+
+La energía efectivamente aprovechable dependerá de las características de las baterías, los sistemas de protección, las pérdidas en los convertidores de voltaje y las condiciones de operación de los componentes.
+
+La separación de las fuentes de alimentación permite organizar las cargas eléctricas de acuerdo con sus requerimientos de potencia y busca reducir la influencia de las variaciones de corriente generadas por los sistemas de actuación sobre los dispositivos de procesamiento y comunicación.
+
+La arquitectura contempla también la incorporación de reguladores DC-DC, distribuidores de voltaje, módulos de alimentación USB-C y una placa encargada de gestionar el encendido del robot.
+
+
+\subsection{Capacidades funcionales previstas}
+
+La integración de los componentes anteriormente descritos busca proporcionar a Pedrobot una infraestructura física y computacional que permita desarrollar las siguientes capacidades:
+
+\begin{itemize}
+    \item Desplazamiento mediante una base móvil con tracción diferencial.
+    \item Control individual de los motores de desplazamiento.
+    \item Adquisición de información relacionada con la velocidad de rotación de los motores.
+    \item Detección de objetos y obstáculos mediante sensores de proximidad.
+    \item Percepción del entorno mediante sistemas de visión y escaneo láser.
+    \item Control de movimientos articulados de los brazos y la cabeza.
+    \item Interacción visual mediante pantallas integradas en la estructura del robot.
+    \item Captación y reproducción de audio para mecanismos de interacción verbal.
+    \item Comunicación entre unidades de procesamiento mediante una red interna.
+    \item Publicación y recepción de información mediante ROS 2.
+    \item Integración de aplicaciones de control, percepción, navegación e interacción social.
+    \item Incorporación de nuevas funcionalidades mediante una arquitectura modular y extensible.
+\end{itemize}
+
+Estas capacidades representan los objetivos funcionales de la arquitectura propuesta y constituyen la referencia para la implementación progresiva de los diferentes subsistemas.
+
+Su disponibilidad final dependerá del nivel de integración y validación alcanzado durante las diferentes etapas de desarrollo del robot.
+
+\section{Objetivos}
+
+\subsection{Objetivo general}
+
+Implementar la arquitectura de control de Pedrobot mediante la integración progresiva de sus sistemas electrónicos, electromecánicos y computacionales, estableciendo los mecanismos de alimentación, comunicación, adquisición de datos y control necesarios para su funcionamiento dentro del entorno ROS 2, así como documentar la continuidad de las actividades de evaluación de Pablobot en el Museo de la Recoleta.
+
+
+\subsection{Objetivos específicos}
+
+\begin{enumerate}
+    \item Actualizar la arquitectura electrónica de Pedrobot a partir de los requerimientos funcionales y de los análisis realizados durante los entregables anteriores.
+
+    \item Definir los componentes electrónicos, electromecánicos y computacionales que conforman los diferentes subsistemas del robot.
+
+    \item Establecer las conexiones físicas y eléctricas entre los componentes, considerando las interfaces de comunicación, conectores y características del cableado.
+
+    \item Definir la distribución energética de Pedrobot considerando los dominios de alimentación de 36 V y 12 V, así como las etapas de regulación requeridas.
+
+    \item Implementar el sistema de control de bajo nivel mediante el microcontrolador STM32, en reemplazo de la plataforma Arduino Mega inicialmente considerada.
+
+    \item Desarrollar los mecanismos de adquisición de información de los sensores ultrasónicos, ópticos e infrarrojos incorporados en el robot.
+
+    \item Integrar el microcontrolador STM32 con la arquitectura ROS 2 mediante micro-ROS, estableciendo mecanismos de publicación de datos y recepción de comandos de control.
+
+    \item Desarrollar los mecanismos de control de los motores BLDC y de adquisición de información relacionada con su velocidad de rotación, como base para la implementación del sistema de locomoción diferencial.
+
+    \item Documentar las pruebas de funcionamiento de los subsistemas implementados e identificar los aspectos pendientes de integración y validación.
+
+    \item Elaborar el reporte correspondiente a la visita de Pablobot al Museo de la Recoleta, considerando los antecedentes disponibles sobre su comportamiento energético.
+\end{enumerate}
+
+
+\section{Implementación de la arquitectura de control de Pedrobot}
+\label{sec:implementacion_arquitectura}
+
+\subsection{Arquitectura general de control}
+\label{subsec:arquitectura_control}
+
+A partir del análisis de conectividad electrónica realizado en el entregable anterior \cite{entregable3}, se actualizó la arquitectura de control de Pedrobot considerando la integración de sus componentes físicos, la distribución de energía, las interfaces de comunicación y los mecanismos de programación necesarios para su funcionamiento. El diseño mantiene una arquitectura de procesamiento distribuido, en la cual las tareas se asignan a diferentes dispositivos de acuerdo con las características y requerimientos de cada subsistema.
+
+La ZED Box Orin constituye la unidad principal de procesamiento del robot, sobre la cual se utiliza Ubuntu 22.04 LTS y ROS 2 Humble \cite{ros2_humble}. Esta unidad estará encargada de gestionar la información proporcionada por las cámaras, el sensor LiDAR y los sensores de proximidad, además de coordinar las aplicaciones de navegación, actuación e interacción social. Por otro lado, la Raspberry Pi 5 se destina principalmente a la gestión de la interfaz visual ubicada en la cabeza del robot, estableciendo comunicación con la ZED Box mediante una red Ethernet gestionada por un router TP-Link Archer C64.
+
+Para el control de bajo nivel se sustituyó la placa Arduino Mega, inicialmente considerada, por el microcontrolador STM32F407ZGT6. Esta modificación permite disponer de mayores recursos de procesamiento embebido y periféricos especializados para la adquisición de señales, generación de PWM, manejo de temporizadores e interfaces de comunicación. El STM32 se encarga de la lectura de los doce sensores de proximidad, el control de los motores BLDC y la adquisición de información relacionada con su velocidad de rotación.
+
+La integración del STM32 con la ZED Box se realiza mediante micro-ROS, utilizando una conexión USB con transporte serial. Esta tecnología permite incorporar microcontroladores dentro de la arquitectura de comunicación de ROS 2, facilitando la publicación de información sensorial y la recepción de comandos de control \cite{ros2_macenski,microros_belsare}.
+
+El control de los ocho servomotores Dynamixel se realiza de manera independiente al STM32, mediante el módulo U2D2 conectado directamente a la ZED Box. Esta distribución permite separar el control de las articulaciones del sistema de locomoción y adquisición de información sensorial.
+
+En cuanto a la alimentación energética, se mantiene la separación entre las baterías de 36V y 12V, incorporando los correspondientes módulos de regulación y distribución de voltaje. La arquitectura considera tanto los requerimientos eléctricos de los componentes como la organización del cableado interno, buscando facilitar el montaje, mantenimiento y posterior integración de los dispositivos dentro de la estructura física de Pedrobot.
+
+
+\subsection{Componentes seleccionados}
+\label{subsec:seleccion_componentes}
+
+Durante el desarrollo de la arquitectura de control de Pedrobot se revisaron los componentes definidos inicialmente, considerando sus requerimientos de alimentación, interfaces de comunicación, posibilidades de integración y compatibilidad con el software del robot. Como resultado, se mantuvieron los principales dispositivos de procesamiento, percepción y actuación, incorporando nuevos elementos destinados a mejorar la organización electrónica y la comunicación entre los subsistemas.
+
+La Figura~\ref{fig:componentes_pedrobot} presenta los principales componentes seleccionados para la construcción de Pedrobot, incluyendo las unidades de procesamiento, sensores, actuadores, dispositivos de interacción y fuentes de almacenamiento energético.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth,height=0.82\textheight,keepaspectratio]{figuras/Lista componentes de PedroBot.png}
+    \caption{Principales componentes electrónicos, computacionales y electromecánicos seleccionados para la construcción de Pedrobot.}
+    \label{fig:componentes_pedrobot}
+\end{figure}
+
+La principal modificación respecto al diseño anterior corresponde a la sustitución del Arduino Mega por el STM32F407ZGT6, un microcontrolador basado en la arquitectura ARM Cortex-M4 que dispone de recursos adecuados para la adquisición de información sensorial y el control de dispositivos electromecánicos \cite{stm32_reference,stm32_cortex}. Su incorporación permite establecer una comunicación con ROS 2 mediante micro-ROS, evitando la necesidad de desarrollar un protocolo de intercambio de información completamente independiente.
+
+Asimismo, se incorporó una placa de expansión con conectores RJ45 para organizar las conexiones de los sensores de proximidad mediante cables UTP. Esta configuración busca facilitar el montaje y desmontaje de los sensores, reducir la cantidad de conexiones individuales y mantener una distribución ordenada del cableado dentro del robot. En estas conexiones, los cables UTP se utilizan como medio físico para transportar señales eléctricas y de comunicación, sin emplear el protocolo Ethernet.
+
+Para gestionar los sensores que utilizan el protocolo I2C se incorporó el multiplexor TCA9548A, mediante el cual es posible organizar los dispositivos en canales independientes y evitar conflictos entre sensores que comparten una misma dirección de comunicación.
+
+Otra de las modificaciones corresponde a la incorporación del router TP-Link Archer C64 como elemento central de la red interna de Pedrobot. Este dispositivo permitirá interconectar la ZED Box Orin y la Raspberry Pi 5 mediante Ethernet, además de proporcionar una infraestructura para la conectividad del robot con redes externas.
+
+
+\subsubsection{Componentes complementarios de alimentación energética}
+
+
+Además de los componentes principales, se definieron los módulos electrónicos auxiliares necesarios para la regulación, conversión y distribución de energía dentro del robot. Su incorporación responde a los diferentes requerimientos de voltaje y corriente de los dispositivos, debido a que no todos pueden ser alimentados directamente desde las baterías de 36V y 12V.
+
+La Figura~\ref{fig:complementos_energia} presenta los principales módulos seleccionados para complementar el sistema de alimentación energética de Pedrobot.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth,keepaspectratio]{Complementos de alimentación energética.png}
+    \caption{Componentes complementarios para la regulación y distribución de energía eléctrica de Pedrobot.}
+    \label{fig:complementos_energia}
+\end{figure}
+
+Los componentes complementarios seleccionados y sus funciones dentro de la arquitectura energética son los siguientes:
+
+\begin{itemize}
+    \item \textbf{Fuente reductora de voltaje de 600 W:} destinada a regular la tensión proveniente de la batería principal para la alimentación de los controladores de los motores BLDC y servomotores.
+
+    \item \textbf{Regulador de voltaje SZKB07:} destinado a proporcionar una tensión regulada de 12V para los dispositivos correspondientes a la rama de alimentación de los componentes electrónicos.
+
+    \item \textbf{Distribuidor de alimentación de 12V:} permite organizar la alimentación de la ZED Box Orin, el router, el módulo de alimentación de la Raspberry Pi 5 y el regulador asociado a la pantalla de 15.6 pulgadas.
+
+    \item \textbf{Módulo de alimentación USB-C PD65W:} destinado a proporcionar la alimentación de 5V requerida por la Raspberry Pi 5, considerando la compatibilidad de la salida y la capacidad de corriente necesaria para su funcionamiento.
+
+    \item \textbf{Distribuidor de alimentación de 36V:} permite organizar las conexiones de potencia hacia los dos controladores BLDC y la rama destinada a la alimentación de los servomotores Dynamixel. Esta última requiere una etapa de conversión de 36V a 12V.
+
+    \item \textbf{Regulador de voltaje de 8V y 3 A:} destinado a adaptar la tensión de la rama de 12V a los requerimientos de alimentación previstos para la pantalla de 15.6 pulgadas.
+\end{itemize}
+
+La incorporación de estos módulos permite establecer una distribución energética organizada, considerando las características eléctricas de los componentes y facilitando la identificación de las diferentes ramas de alimentación. Asimismo, esta organización busca facilitar las actividades de montaje, mantenimiento y sustitución de dispositivos dentro de la estructura del robot.
+
+La Tabla~\ref{tab:cambios_arquitectura} resume las principales actualizaciones realizadas respecto al diseño electrónico presentado en el entregable anterior.
+
+\begin{table}[H]
+    \centering
+    \caption{Principales actualizaciones de la arquitectura electrónica de Pedrobot.}
+    \label{tab:cambios_arquitectura}
+    \small
+    \begin{tabular}{L{3.2cm} L{4.5cm} L{6cm}}
+        \toprule
+        \textbf{Subsistema} & \textbf{Diseño anterior} & \textbf{Diseño actualizado} \\
+        \midrule
+        Control de bajo nivel & Arduino Mega 2560 & STM32F407ZGT6 con micro-ROS. \\ \hline
+        Conexión de sensores & Cableado individual & Placa de expansión RJ45 y cables UTP. \\ \hline
+        Comunicación I2C & Conexión directa & Multiplexor TCA9548A. \\ \hline
+        Red interna & Conectividad preliminar & Router TP-Link Archer C64. \\ \hline
+        Distribución energética & Diseño preliminar de alimentación & Selección de reguladores, distribuidores y módulos de conversión de voltaje. \\ \hline
+        Locomoción & Análisis de control y realimentación & Programación del control de motores y lectura de velocidad de rotación. \\ \hline
+        Integración de software & Diseño preliminar & ROS 2 Humble y micro-ROS. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Estas modificaciones constituyen la base de la arquitectura actual de Pedrobot y permiten avanzar hacia la integración física, eléctrica y computacional de los diferentes subsistemas del robot.
+
+
+
+\subsection{Interconexión de componentes y cableado}
+\label{subsec:interconexion_componentes}
+
+Una vez definidos los componentes que conforman la arquitectura de control de Pedrobot, se elaboraron los diagramas de interconexión correspondientes a las diferentes unidades de procesamiento y control. Estos diagramas permiten identificar las interfaces utilizadas, los dispositivos asociados a cada unidad, los tipos de cables requeridos y las conexiones de alimentación necesarias para su funcionamiento.
+
+La organización de las conexiones se realizó considerando la distribución física de los componentes dentro del robot, buscando facilitar el montaje, reducir la cantidad de conexiones individuales y permitir el acceso a los dispositivos durante las actividades de mantenimiento y actualización.
+
+\subsubsection{Interconexión de la ZED Box Orin}
+
+La ZED Box Orin concentra las conexiones de los principales dispositivos de percepción, actuación e interacción de Pedrobot. Para ello, se definieron conexiones mediante interfaces USB, HDMI y Ethernet, además de una línea de alimentación proveniente del distribuidor de 12V.
+
+La Figura~\ref{fig:conexion_zedbox} presenta el diagrama de interconexión correspondiente a esta unidad de procesamiento.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,keepaspectratio]{figuras/Diagrama de conexión del sistema ZED Box.png}
+    \caption{Diagrama de interconexión de la ZED Box Orin con dispositivos de percepción, actuación, comunicación e interacción de PedroBot.}
+    \label{fig:conexion_zedbox}
+\end{figure}
+
+La cámara estereoscópica ZED 2i, el sensor RPLIDAR A3 y la cámara USB adicional se conectan a la ZED Box mediante interfaces USB, permitiendo que la información obtenida por estos dispositivos pueda ser procesada directamente desde la unidad principal. Asimismo, los dos dispositivos de audio omnidireccionales también utilizan conexiones USB para la captación y reproducción de sonido.
+
+La pantalla táctil de 15.6 pulgadas utiliza una conexión HDMI para la transmisión de video y una conexión USB para la comunicación con su interfaz táctil. Su alimentación se contempla de manera independiente mediante un regulador de voltaje asociado al distribuidor de 12V.
+
+La comunicación con el STM32F407ZGT6 se establece mediante un cable Mini USB, utilizando un transporte serial para el intercambio de información mediante micro-ROS. Por otro lado, el módulo U2D2 se conecta mediante un cable Micro USB, proporcionando la interfaz necesaria para la comunicación con los ocho servomotores Dynamixel.
+
+Finalmente, la ZED Box se conecta mediante un cable UTP al router TP-Link Archer C64, utilizando uno de sus puertos LAN. Esta conexión permite establecer una red interna con la Raspberry Pi 5 y otros dispositivos que puedan incorporarse posteriormente a la arquitectura del robot.
+
+
+\subsubsection{Interconexión de la Raspberry Pi 5}
+
+La Raspberry Pi 5 constituye una unidad de procesamiento complementaria destinada principalmente a la gestión de la pantalla ubicada en la cabeza de Pedrobot. Su incorporación permite disponer de una unidad independiente para la ejecución de aplicaciones relacionadas con la representación de contenidos visuales, animaciones y expresiones del robot.
+
+La Figura~\ref{fig:conexion_raspberry} presenta las conexiones definidas para esta unidad, incluyendo la pantalla de 9 pulgadas, el sistema de alimentación y la comunicación mediante Ethernet.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,keepaspectratio]{figuras/Diagrama de conexión Raspberry Pi 5.png}
+    \caption{Diagrama de interconexión y alimentación de la Raspberry Pi 5.}
+    \label{fig:conexion_raspberry}
+\end{figure}
+
+La transmisión de video hacia la pantalla de 9 pulgadas se realiza mediante una conexión HDMI, utilizando el puerto Micro HDMI de la Raspberry Pi 5 y el conector correspondiente de la pantalla. Adicionalmente, se contempla una conexión Micro USB hacia el módulo controlador de la pantalla para darle energía.
+
+Para su alimentación se incorporó un módulo USB-C PD de 65 W, conectado al distribuidor de 12 V. Este módulo deberá proporcionar una salida de 5V compatible con los requerimientos de alimentación de la Raspberry Pi 5.
+
+La comunicación con la ZED Box Orin se establece mediante un cable UTP conectado a uno de los puertos LAN del router TP-Link Archer C64. De esta manera, ambas unidades de procesamiento forman parte de una misma red interna, permitiendo el intercambio de información sin depender exclusivamente de conexiones inalámbricas entre ellas.
+
+El router también permitirá plantear la conexión de Pedrobot con una red externa mediante Wi-Fi, cuya configuración deberá permitir el acceso a servicios externos sin afectar la comunicación interna entre las unidades de procesamiento.
+
+
+\subsubsection{Interconexión del STM32, sensores y motores BLDC}
+
+Para la integración de los sensores de proximidad y los motores de desplazamiento se definió una arquitectura basada en el microcontrolador STM32F407ZGT6, acompañado de una placa de expansión con conectores RJ45 y un multiplexor I2C TCA9548A.
+
+La Figura~\ref{fig:conexion_stm32} presenta la distribución de las conexiones correspondientes a los doce sensores de proximidad y los dos motores BLDC de la base móvil.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,keepaspectratio]{figuras/Diagrama de cableado.png}
+    \caption{Diagrama de interconexión del STM32F407ZGT6 con los sensores de proximidad, controladores y motores BLDC.}
+    \label{fig:conexion_stm32}
+\end{figure}
+
+La conexión de los sensores se organizó en tres grupos, correspondientes a cuatro sensores ultrasónicos US-100, cuatro sensores ópticos de distancia ToF y cuatro sensores infrarrojos Sharp GP2Y0E03. Para facilitar su distribución dentro de la estructura del robot, se estableció el uso de cables UTP con conectores RJ45.
+
+En este caso, los cables UTP se utilizan como medio físico para transportar las señales de alimentación y comunicación de los sensores, sin utilizar el protocolo Ethernet. Esta configuración permite agrupar las señales de cada dispositivo en un único cable, facilitando su instalación y sustitución.
+
+Los sensores ultrasónicos utilizan señales digitales de activación y lectura, mientras que los sensores ToF y Sharp emplean el protocolo I2C a través del multiplexor TCA9548A. La incorporación del multiplexor permite seleccionar individualmente los canales de comunicación y acceder a dispositivos que utilizan una misma dirección I2C.
+
+Para el sistema de locomoción se definió una conexión independiente entre el STM32 y cada controlador JYQD-V7.3E2. A través de estas conexiones se transmiten las señales necesarias para controlar la velocidad, dirección y habilitación de los motores BLDC.
+
+Cada controlador dispone de conexiones hacia las tres fases de su respectivo motor y hacia los sensores Hall incorporados en este. Las señales asociadas a la rotación de los motores permiten desarrollar mecanismos de adquisición de velocidad y realimentación para el control del desplazamiento.
+
+La alimentación de los controladores BLDC proviene de la rama de 36V, manteniendo diferenciadas las conexiones de potencia de aquellas destinadas a la transmisión de señales de control y adquisición de información.
+
+
+\subsubsection{Interconexión de los servomotores Dynamixel}
+
+El sistema de articulaciones de Pedrobot está conformado por seis servomotores Dynamixel MX-64AT y dos servomotores MX-106. La comunicación con estos dispositivos se establece desde la ZED Box mediante el módulo U2D2, incorporado a la placa U2D2 Power Hub Board.
+
+La arquitectura contempla una conexión USB entre la ZED Box y el U2D2, mientras que las conexiones entre los servomotores utilizan cables Dynamixel de tres conductores para comunicación TTL, alimentación y referencia de tierra.
+
+Esta configuración permite establecer un bus de comunicación compartido, en el cual cada servomotor puede ser identificado mediante una dirección individual. De esta manera, es posible enviar comandos de posición y velocidad, así como consultar información de los actuadores compatibles con el sistema de comunicación seleccionado.
+
+La alimentación de los servomotores se contempla mediante una línea regulada de 12V proveniente del dominio de 36V. La distribución física de las ramas de alimentación y comunicación deberá considerar la corriente demandada por los actuadores y la capacidad de los conectores y conductores utilizados.
+
+
+\subsubsection{Definición del cableado interno}
+
+A partir de los diagramas de interconexión se definieron los tipos de cables necesarios para establecer las conexiones de comunicación, control y alimentación de los diferentes subsistemas. La Tabla~\ref{tab:tipos_cableado} resume los principales cables considerados en la arquitectura actualizada de Pedrobot.
+
+\begin{table}[H]
+    \centering
+    \caption{Tipos de cables para la interconexión de los componentes de PedroBot.}
+    \label{tab:tipos_cableado}
+    \small
+    \begin{tabular}{L{3.4cm} L{6.3cm} L{4.5cm}}
+        \toprule
+        \textbf{Tipo de cable} & \textbf{Aplicación} & \textbf{Función} \\
+        \midrule
+        UTP con RJ45 & ZED Box, Raspberry Pi 5 y router & Comunicación Ethernet. \\ \hline
+        UTP con RJ45 & STM32 y sensores de proximidad & Alimentación y señales de los sensores. \\ \hline
+        USB-C & Cámara ZED 2i, dispositivos de audio e interfaz táctil & Comunicación y transferencia de datos. \\ \hline
+        USB-C PD & Módulo de alimentación y Raspberry Pi 5 & Alimentación de 5 V. \\ \hline
+        Micro USB & U2D2, RPLIDAR A3 y controlador de pantalla de 9 pulgadas & Comunicación o alimentación, según el dispositivo. \\ \hline
+        Mini USB & ZED Box y STM32F407ZGT6 & Comunicación serial mediante micro-ROS. \\ \hline
+        HDMI & ZED Box y pantalla de 15.6 pulgadas & Transmisión de video. \\ \hline
+        Micro HDMI & Raspberry Pi 5 y pantalla de 9 pulgadas & Transmisión de video. \\ \hline
+        Dynamixel TTL de 3 pines & U2D2 Power Hub Board y servomotores & Comunicación y alimentación de actuadores. \\ \hline
+        Cable de 14 AWG & Ramas de potencia de los motores BLDC & Alimentación de potencia prevista. \\ \hline
+        Cable de 18 AWG & STM32 y controladores BLDC & Transmisión de señales de control. \\ \hline
+        Cable Hall de 18 AWG & Motores BLDC y sus controladores & Transmisión de señales Hall. \\ \hline
+        Cable de 18 AWG & Ramas de alimentación de 12 V y 8 V representadas en los diagramas & Alimentación de dispositivos electrónicos. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Los calibres corresponden a los considerados en los diagramas actualizados y deben verificarse de acuerdo con la corriente máxima de cada rama, la longitud de los conductores, la caída de tensión y las condiciones de instalación dentro del robot.
+
+La elaboración de estos diagramas y la definición del cableado constituyen un avance en la implementación de la arquitectura de Pedrobot, proporcionando una referencia para el montaje físico de los componentes, la organización de las conexiones y la posterior integración de los sistemas de control.
+
+
+\subsection{Distribución y alimentación energética}
+\label{subsec:distribucion_energetica}
+
+Como parte de la implementación de la arquitectura electrónica de Pedrobot, se actualizó el sistema de distribución energética considerando los requerimientos de alimentación de los componentes seleccionados. Se mantiene la utilización de dos baterías de litio independientes, una de 36V y 40Ah destinada principalmente a los sistemas de actuación y otra de 12V y 20Ah destinada a los sistemas de procesamiento, percepción, comunicación e interacción.
+
+La separación de estas fuentes de alimentación busca reducir la influencia de las variaciones de corriente y los transitorios eléctricos generados por los motores sobre los dispositivos electrónicos y computacionales. Asimismo, permite organizar las conexiones de potencia de acuerdo con los requerimientos eléctricos de cada subsistema.
+
+La Figura~\ref{fig:distribucion_energetica} presenta el diagrama actualizado de distribución energética de Pedrobot, incluyendo las baterías, la placa controladora de encendido, los reguladores de voltaje y los distribuidores de alimentación.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,keepaspectratio]{figuras/Diagrama de conexión del sistema voltaje.png}
+    \caption{Arquitectura de distribución y alimentación energética de Pedrobot.}
+    \label{fig:distribucion_energetica}
+\end{figure}
+
+\subsubsection{Distribución de energía de la batería de 36V}
+
+La batería de 36V se destina a la alimentación de los dos motores BLDC de la base móvil y los ocho servomotores Dynamixel correspondientes a las articulaciones de los brazos y la cabeza del robot.
+
+Para esta rama se seleccionó una fuente reductora de voltaje de 600W y 25A, cuya finalidad es limitar la tensión suministrada a los controladores de los motores. Esta regulación resulta necesaria debido a que la tensión de una batería de litio puede superar su valor nominal cuando se encuentra completamente cargada.
+
+La salida de esta etapa se conecta al distribuidor de alimentación de 36 V, para el cual se definieron tres ramas principales:
+
+\begin{itemize}
+    \item \textbf{Salida 1:} alimentación de 36 V para el controlador JYQD-V7.3E2 del motor BLDC izquierdo.
+    \item \textbf{Salida 2:} alimentación de 36 V para el controlador JYQD-V7.3E2 del motor BLDC derecho.
+    \item \textbf{Salida 3:} alimentación destinada al sistema de servomotores Dynamixel, mediante una etapa adicional de conversión de 36V a 12V.
+\end{itemize}
+
+La tercera rama proporciona la alimentación regulada requerida por la placa U2D2 Power Hub Board, desde la cual se contempla distribuir energía hacia los seis servomotores MX-64AT y los dos servomotores MX-106.
+
+La selección de los reguladores y distribuidores de esta rama debe considerar tanto el consumo durante el funcionamiento habitual de los motores como los incrementos de corriente asociados al arranque, aceleración y movimiento simultáneo de las articulaciones.
+
+
+\subsubsection{Distribución de energía de la batería de 12V}
+
+La batería de 12V se destina principalmente a la alimentación de los dispositivos electrónicos y computacionales. Para esta rama se contempla el uso del regulador SZKB07 y una placa distribuidora de cuatro salidas, buscando proporcionar condiciones de alimentación adecuadas para cada dispositivo.
+
+Las cuatro salidas del distribuidor se organizaron de la siguiente manera:
+
+\begin{itemize}
+    \item \textbf{Salida 1:} alimentación del módulo USB-C PD65W, encargado de proporcionar los 5V requeridos por la Raspberry Pi 5. Desde esta unidad también se contempla la alimentación de la pantalla de 9 pulgadas mediante USB.
+    
+    \item \textbf{Salida 2:} alimentación del regulador DC-DC de 8V y 3A, destinado a proporcionar la tensión prevista para la pantalla de 15.6 pulgadas ubicada en el torso del robot.
+    
+    \item \textbf{Salida 3:} alimentación de 12V para la ZED Box Orin, unidad principal de procesamiento de Pedrobot.
+    
+    \item \textbf{Salida 4:} alimentación de 12V para el router TP-Link Archer C64, encargado de establecer la infraestructura de comunicación interna del robot.
+\end{itemize}
+
+La organización de estas conexiones permite concentrar la distribución energética de los dispositivos electrónicos en una misma rama, facilitando la identificación de las líneas de alimentación y las actividades de mantenimiento.
+
+
+\subsubsection{Sistema de encendido y protección eléctrica}
+
+Dentro del diseño actualizado se usa una placa interfaz asociada a las dos baterías y a un botón de encendido general. Su finalidad es gestionar la habilitación de las lineas de alimentación de 36V y 12V desde un mismo punto de control, manteniendo diferenciados ambos circuitos de potencia.
+considera mecanismos de protección contra sobrecorrientes, cortocircuitos y descargas excesivas de las baterías. Asimismo, las conexiones de referencia de tierra entre los sistemas de actuación y control se establecen de manera que se reduzca la propagación de ruido eléctrico hacia los dispositivos electrónicos.
+
+También se considera la separación física de los conductores de potencia y los cables de comunicación, especialmente en las conexiones cercanas a los motores BLDC y sus controladores.
+
+
+\subsubsection{Consideraciones para la integración energética}
+
+La distribución energética definida establece la organización de las conexiones eléctricas necesarias para el funcionamiento de Pedrobot. Sin embargo, durante la integración física es necesario verificar la capacidad de los reguladores, distribuidores y conductores, considerando las condiciones reales de funcionamiento del robot.
+
+En particular, la fuente reductora de 600W debe evaluarse considerando la demanda conjunta de los motores BLDC y la rama de alimentación de los servomotores. A una tensión de salida de 36V, una potencia de 600W corresponde a una corriente aproximada de:
+
+\begin{equation}
+    I = \frac{P}{V} = \frac{600}{36} \approx 16.67 \ \mathrm{A}
+\end{equation}
+
+Por lo tanto, los valores de potencia y corriente máxima indicados para el regulador no deben interpretarse como capacidades disponibles simultáneamente bajo cualquier condición de operación.
+
+De igual manera, es necesario verificar la capacidad de corriente de la rama de alimentación de los ocho servomotores Dynamixel, la disponibilidad de una salida USB-C de 5V con corriente suficiente para la Raspberry Pi 5 y la capacidad del regulador encargado de alimentar los dispositivos electrónicos durante todo el intervalo de descarga de la batería de 12V.
+
+
+\subsection{Integración con ROS 2}
+\label{subsec:arquitectura_software}
+
+La arquitectura de software de Pedrobot se desarrolló considerando la integración de los diferentes dispositivos de procesamiento y control mediante ROS 2 Humble, utilizado sobre Ubuntu 22.04 LTS en la ZED Box Orin. Esta infraestructura permite organizar las funcionalidades del robot mediante nodos independientes que intercambian información a través de tópicos, facilitando la integración progresiva de los sistemas de percepción, locomoción, actuación e interacción \cite{ros2_macenski,ros2_humble}.
+
+Para incorporar el microcontrolador STM32F407ZGT6 dentro de esta arquitectura se utilizó micro-ROS, una implementación orientada a sistemas embebidos que permite establecer mecanismos de publicación y suscripción compatibles con ROS 2. De esta manera, el microcontrolador puede publicar directamente la información adquirida de los sensores y recibir comandos de control sin requerir una aplicación intermedia desarrollada específicamente para interpretar un protocolo serial propio \cite{microros_belsare,microros_friedl}.
+
+La Figura~\ref{fig:arquitectura_microros} presenta la arquitectura de comunicación desarrollada entre los sensores, el microcontrolador STM32 y el entorno ROS 2 ejecutado en la ZED Box Orin.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,keepaspectratio]{figuras/arquitectura de stm32 con ros.png}
+    \caption{Arquitectura de integración del STM32F407ZGT6 con ROS 2 Humble mediante micro-ROS.}
+    \label{fig:arquitectura_microros}
+\end{figure}
+
+La comunicación se establece mediante una arquitectura cliente--agente. El cliente micro-ROS se encuentra incorporado en el firmware del STM32, mientras que el agente micro-ROS se ejecuta en la ZED Box Orin mediante un contenedor Docker. Ambos dispositivos intercambian información a través de una conexión USB CDC serial, utilizando el protocolo DDS-XRCE para integrar el microcontrolador dentro del entorno de comunicación de ROS 2 \cite{dds_xrce}.
+
+El agente micro-ROS permite que los publicadores y suscriptores definidos en el microcontrolador sean accesibles desde los demás nodos de ROS 2. Para esta implementación se definió el nodo \texttt{/stm32f407\_sensors}, encargado de gestionar la información correspondiente a los sensores de proximidad y las interfaces de control de los motores BLDC.
+
+La comunicación entre la ZED Box y el STM32 se organizó en dos sentidos:
+
+\begin{itemize}
+    \item \textbf{STM32 hacia ROS 2:} publicación de las mediciones obtenidas de los sensores de proximidad, contemplando también la incorporación de información relacionada con la velocidad de rotación de los motores.
+    \item \textbf{ROS 2 hacia STM32:} envío de comandos destinados al control individual de la velocidad y habilitación de los motores BLDC.
+\end{itemize}
+
+Para la publicación de información de los sensores se utilizó el siguiente tipo de mensaje: \texttt{sensor\_msgs/msg/Range}, que permite representar mediciones de distancia mediante una estructura común. En el caso de los motores se definieron mensajes de tipo \texttt{std\_msgs/msg/Float32} para los comandos de velocidad y \texttt{std\_msgs/msg/Bool} para su habilitación.
+
+La Tabla~\ref{tab:topicos_stm32} presenta los principales grupos de tópicos definidos para la comunicación entre el microcontrolador y ROS 2.
+
+\begin{table}[H]
+    \centering
+    \caption{Tópicos definidos para la integración del STM32 con ROS 2.}
+    \label{tab:topicos_stm32}
+    \small
+    \begin{tabular}{L{6.1cm} L{4.6cm} L{3cm}}
+        \toprule
+        \textbf{Tópico} & \textbf{Tipo de mensaje} & \textbf{Operación STM32} \\
+        \midrule
+        \texttt{/sensors/us100/sensor1} a \texttt{sensor4} & \texttt{sensor\_msgs/msg/Range} & Publicación \\ \hline
+        \texttt{/sensors/vl53l0x/sensor1} a \texttt{sensor4} & \texttt{sensor\_msgs/msg/Range} & Publicación \\ \hline
+        \texttt{/sensors/sharp/sensor1} a \texttt{sensor4} & \texttt{sensor\_msgs/msg/Range} & Publicación \\ \hline
+        \texttt{/motor1/speed} & \texttt{std\_msgs/msg/Float32} & Suscripción \\ \hline
+        \texttt{/motor2/speed} & \texttt{std\_msgs/msg/Float32} & Suscripción \\ \hline
+        \texttt{/motor1/enable} & \texttt{std\_msgs/msg/Bool} & Suscripción \\ \hline
+        \texttt{/motor2/enable} & \texttt{std\_msgs/msg/Bool} & Suscripción \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+La publicación individual de la información de cada sensor permite identificar su origen y utilizar sus mediciones de manera independiente desde otros nodos de ROS 2. Asimismo, la separación de los comandos de velocidad y habilitación de los motores permite establecer mecanismos de control diferenciados para cada motor de la base móvil.
+
+Durante las pruebas de funcionamiento se logró establecer la conexión entre el cliente micro-ROS del STM32 y el agente ejecutado en la ZED Box, verificando el reconocimiento del nodo y la disponibilidad de los doce tópicos correspondientes a los sensores de proximidad dentro del entorno ROS 2. Asimismo, mediante pruebas independientes de programación del STM32, se logró ejecutar movimientos de los motores BLDC, controlar su velocidad y sentido de giro, y adquirir información relacionada con su velocidad de rotación. Estos resultados permitieron comprobar el funcionamiento tanto de la comunicación mediante micro-ROS como del sistema de control de los motores.
+
+\subsection{Adquisición de información sensorial}
+\label{subsec:programacion_stm32}
+
+Para la implementación del sistema de control de bajo nivel se trabajó con el microcontrolador STM32F407ZGT6, desarrollando el firmware necesario para la adquisición de información de los sensores de proximidad, la comunicación con ROS 2 y el control de los motores BLDC. La programación considera el uso de los periféricos del microcontrolador, incluyendo entradas y salidas digitales, interfaces I2C, temporizadores y comunicación USB CDC \cite{stm32_reference,stm32_cortex}.
+
+El programa se organizó de manera que la inicialización de los dispositivos y la configuración de micro-ROS se realicen antes de comenzar el ciclo continuo de adquisición y publicación de información. Esta organización permite separar las operaciones de configuración de aquellas que deben ejecutarse durante el funcionamiento del robot.
+
+\subsubsection{Configuración y conexión de los sensores}
+
+Para la adquisición de información de proximidad se definieron tres grupos de sensores, cada uno conformado por cuatro dispositivos. Los sensores ultrasónicos US-100 utilizan conexiones digitales independientes, mientras que los sensores VL53L0X y Sharp GP2Y0E03 se comunican mediante el bus I2C del microcontrolador.
+
+En el caso de los sensores US-100 se utiliza el modo de funcionamiento mediante señales TRIG y ECHO. El STM32 genera una señal de activación y posteriormente mide el tiempo asociado al pulso de respuesta, permitiendo determinar la distancia entre el sensor y un objeto ubicado dentro de su área de detección.
+
+Los sensores VL53L0X realizan mediciones de distancia mediante tecnología Time-of-Flight, determinando la distancia a un objeto a partir del tiempo de vuelo de una señal luminosa. Por otro lado, los sensores Sharp GP2Y0E03 emplean un mecanismo de medición óptica por triangulación infrarroja. La incorporación de estas diferentes tecnologías permite obtener información complementaria sobre los objetos y obstáculos presentes alrededor de Pedrobot.
+
+Para los sensores VL53L0X y Sharp GP2Y0E03 se incorporó el multiplexor I2C TCA9548A, configurado con la dirección hexadecimal \texttt{0x70}. Este dispositivo permite seleccionar individualmente uno de sus ocho canales de comunicación, facilitando la conexión de múltiples sensores que pueden compartir una misma dirección I2C.
+
+La Tabla~\ref{tab:configuracion_sensores_stm32} presenta la distribución de pines y canales considerada en la arquitectura de adquisición sensorial.
+
+\begin{table}[H]
+    \centering
+    \caption{Distribución de conexiones de los sensores de proximidad en el STM32.}
+    \label{tab:configuracion_sensores_stm32}
+    \small
+    \begin{tabular}{L{4cm} L{4cm} L{5cm}}
+        \toprule
+        \textbf{Dispositivo} & \textbf{Interfaz} & \textbf{Conexión} \\
+        \midrule
+        US-100 (1) & TRIG / ECHO & PC0 / PC1 \\ \hline
+        US-100 (2) & TRIG / ECHO & PC2 / PC3 \\ \hline
+        US-100 (3) & TRIG / ECHO & PC4 / PC5 \\ \hline
+        US-100 (4) & TRIG / ECHO & PB0 / PB1 \\ \hline
+        TCA9548A & I2C1 & PB8 (SCL) / PB9 (SDA) \\ \hline
+        VL53L0X (1--4) & I2C & Canales 0, 1, 2 y 3 del TCA9548A \\ \hline
+        Sharp GP2Y0E03 (1--4) & I2C & Canales 4, 5, 6 y 7 del TCA9548A \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Esta distribución permite concentrar las conexiones de los doce sensores de proximidad en una única unidad de control, manteniendo la identificación individual de cada dispositivo. Las conexiones físicas se organizan mediante la placa de expansión con conectores RJ45 descrita anteriormente.
+
+\subsubsection{Funcionamiento del firmware}
+
+La Figura~\ref{fig:flujo_stm32} presenta el flujo general considerado para el funcionamiento del programa del STM32 y su comunicación con ROS 2.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,keepaspectratio]{figuras/flujo de procesos stm32.png}
+    \caption{Diagrama de flujo del firmware del STM32 y comunicación bidireccional mediante micro-ROS.}
+    \label{fig:flujo_stm32}
+\end{figure}
+
+El funcionamiento del programa comprende una etapa de inicialización en la que se configuran los periféricos del microcontrolador, las conexiones de los sensores US-100, VL53L0X y Sharp GP2Y0E03, las interfaces de comunicación y los recursos necesarios para el control de los motores.
+
+Posteriormente, se establece la comunicación con el agente micro-ROS ejecutado en la ZED Box Orin y se configura el nodo encargado de gestionar los publicadores y suscriptores. El flujo contempla mecanismos de verificación de la conexión antes de iniciar las operaciones de intercambio de información.
+
+Una vez establecida la comunicación, el programa contempla la ejecución continua de las siguientes operaciones:
+
+\begin{enumerate}
+    \item Realizar la lectura de los sensores ultrasónicos US-100 mediante sus respectivas señales digitales.
+    \item Seleccionar los canales del 0 al 3 del multiplexor TCA9548A y realizar la lectura de los sensores VL53L0X.
+    \item Seleccionar los canales del 4 al 7 del multiplexor TCA9548A y realizar la lectura de los sensores Sharp GP2Y0E03.
+    \item Organizar las mediciones obtenidas utilizando los tipos de mensajes definidos para ROS 2.
+    \item Publicar la información correspondiente a cada sensor mediante su respectivo tópico.
+    \item Procesar los comandos de control recibidos desde ROS 2.
+    \item Actualizar las señales de velocidad, dirección y habilitación de los motores BLDC.
+    \item Adquirir información relacionada con la rotación de los motores mediante las entradas de realimentación.
+\end{enumerate}
+
+La organización de estas operaciones dentro del firmware permite que las tareas de adquisición de señales y control de dispositivos sean gestionadas directamente por el microcontrolador, mientras que la interpretación de los datos y la generación de comandos de alto nivel se realizan desde la ZED Box.
+
+
+\subsubsection{Publicación de información sensorial}
+
+Para la integración de los sensores US-100, VL53L0X y Sharp GP2Y0E03 con ROS 2 se establecieron publicadores individuales, utilizando mensajes de tipo \texttt{sensor\_msgs/msg/Range}. Estos mensajes permiten representar la información de distancia mediante una estructura común que incluye el valor de la medición, los límites de funcionamiento del sensor, el tipo de radiación y su identificación dentro del sistema.
+
+Las mediciones de distancia se expresan en metros, de acuerdo con la estructura del mensaje utilizado por ROS 2. Esto facilita el procesamiento de información proveniente de sensores que originalmente pueden proporcionar sus mediciones en centímetros o milímetros.
+
+Durante las pruebas de integración se verificó la creación del nodo del STM32 y la disponibilidad de los doce tópicos correspondientes a los sensores de proximidad. Esta etapa permitió comprobar el funcionamiento de la infraestructura de comunicación y publicación de información mediante micro-ROS.
+
+La publicación de información se organizó mediante los siguientes grupos de tópicos:
+
+\begin{itemize}
+    \item \texttt{/sensors/us100/sensor1} hasta \texttt{/sensors/us100/sensor4}, correspondientes a los cuatro sensores ultrasónicos US-100.
+    \item \texttt{/sensors/vl53l0x/sensor1} hasta \texttt{/sensors/vl53l0x/sensor4}, correspondientes a los cuatro sensores VL53L0X.
+    \item \texttt{/sensors/sharp/sensor1} hasta \texttt{/sensors/sharp/sensor4}, correspondientes a los cuatro sensores infrarrojos Sharp GP2Y0E03.
+\end{itemize}
+
+La programación desarrollada permite disponer de una infraestructura de comunicación para la incorporación de los sensores de proximidad dentro de las aplicaciones de percepción, detección de obstáculos y navegación de Pedrobot.
+
+\subsection{Control de motores BLDC y realimentación de velocidad}
+\label{subsec:control_bldc}
+
+El sistema de locomoción de Pedrobot está conformado por dos motores BLDC de hoverboard de 36V, controlados individualmente mediante dos módulos JYQD-V7.3E2. Para su integración se desarrollaron mecanismos de control desde el microcontrolador STM32F407ZGT6, considerando tanto la generación de señales de movimiento como la adquisición de información relacionada con la rotación de los motores.
+
+A diferencia de un sistema en el que únicamente se establece una señal de velocidad, la arquitectura desarrollada contempla la incorporación de información de realimentación que permita conocer el comportamiento de cada rueda. Esta información será utilizada posteriormente para mejorar el control del desplazamiento y desarrollar mecanismos de estimación de la posición del robot.
+
+\subsubsection{Programación de las señales de control}
+
+El controlador JYQD-V7.3E2 se encarga de realizar la conmutación electrónica de las tres fases del motor BLDC utilizando la información proporcionada por sus sensores Hall. Desde el STM32 se generan las señales necesarias para establecer la velocidad, dirección de giro y habilitación del controlador.
+
+Para ello se consideraron las siguientes señales:
+
+\begin{itemize}
+    \item \textbf{VR:} entrada de control de velocidad, gestionada mediante una señal PWM generada por el STM32.
+    \item \textbf{Z/F:} entrada destinada a establecer el sentido de rotación del motor.
+    \item \textbf{EL:} entrada utilizada para habilitar o deshabilitar el funcionamiento del controlador.
+    \item \textbf{Signal:} salida de pulsos del controlador, utilizada para obtener información relacionada con la velocidad de rotación.
+    \item \textbf{GND:} referencia eléctrica común entre las interfaces de control.
+\end{itemize}
+
+La Tabla~\ref{tab:configuracion_bldc} presenta la asignación de pines considerada para la integración de los dos controladores BLDC con el STM32.
+
+\begin{table}[H]
+    \centering
+    \caption{Asignación de pines del STM32 para el control de los motores BLDC.}
+    \label{tab:configuracion_bldc}
+    \small
+    \begin{tabular}{L{2.5cm} L{3cm} L{3cm} L{4.5cm}}
+        \toprule
+        \textbf{Señal} & \textbf{Motor 1} & \textbf{Motor 2} & \textbf{Función} \\
+        \midrule
+        VR & PA6 & PA7 & Control de velocidad mediante PWM. \\ \hline
+        EL & PD4 & PD5 & Habilitación del controlador. \\ \hline
+        Z/F & PD6 & PD7 & Control de dirección de giro. \\ \hline
+        Signal & PD8 & PD9 & Lectura de pulsos de rotación. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Para la generación de las señales PWM se consideró el temporizador TIM3 del microcontrolador. La utilización de temporizadores de hardware permite generar las señales de control sin depender directamente de retardos implementados mediante software, facilitando la ejecución simultánea de otras operaciones del firmware.
+
+Las primeras pruebas de funcionamiento se realizaron utilizando el primer controlador, mediante los pines PA6, PD4 y PD6 para las señales de velocidad, habilitación y dirección, respectivamente. La entrada PD8 fue utilizada para adquirir los pulsos proporcionados por la salida Signal.
+
+\subsubsection{Adquisición de pulsos de rotación}
+
+Los motores BLDC utilizados incorporan sensores Hall que proporcionan información sobre la posición del rotor. Estas señales son utilizadas por el controlador electrónico para realizar la conmutación de las fases del motor.
+
+Adicionalmente, el controlador JYQD-V7.3E2 dispone de una salida denominada Signal, que proporciona pulsos relacionados con la rotación del motor. Esta salida fue utilizada durante las pruebas iniciales para obtener información de velocidad sin requerir la incorporación inmediata de un encoder mecánico adicional.
+
+Para realizar la adquisición de pulsos se desarrolló un mecanismo de conteo mediante interrupciones del microcontrolador. De esta manera, cada evento detectado en la entrada correspondiente incrementa un contador, permitiendo determinar el número de pulsos obtenidos durante un intervalo de tiempo.
+
+Durante las pruebas de giro manual realizadas sobre una de las ruedas se registraron aproximadamente 48 pulsos durante una revolución y 144 pulsos durante tres revoluciones. A partir de estos resultados se estableció preliminarmente un factor de conversión de 48 pulsos por revolución.
+
+\begin{equation}
+    N_{\mathrm{PPR}} = \frac{144}{3} = 48
+    \label{eq:pulsos_revolucion}
+\end{equation}
+
+Donde $N_{\mathrm{PPR}}$ representa el número de pulsos obtenidos por cada revolución completa de la rueda.
+
+Este factor permite relacionar los pulsos registrados por el STM32 con el número de rotaciones realizadas por el motor. Su valor deberá verificarse individualmente en ambos motores antes de utilizarse de manera definitiva en el sistema de locomoción.
+
+\subsubsection{Cálculo de la velocidad de rotación}
+
+A partir del conteo de pulsos se puede determinar la velocidad de rotación de cada rueda. Para ello se considera el número de pulsos registrados durante un intervalo de tiempo y el factor de conversión obtenido durante la calibración.
+
+La frecuencia de los pulsos se determina mediante:
+
+\begin{equation}
+    f_p = \frac{\Delta N}{\Delta t}
+    \label{eq:frecuencia_pulsos}
+\end{equation}
+
+Donde $\Delta N$ representa la cantidad de pulsos registrados durante el intervalo $\Delta t$, expresado en segundos.
+
+La velocidad de rotación, expresada en revoluciones por minuto, se obtiene mediante:
+
+\begin{equation}
+    \mathrm{RPM} = \frac{60f_p}{N_{\mathrm{PPR}}}
+    \label{eq:rpm_motor}
+\end{equation}
+
+Considerando el factor preliminar de 48 pulsos por revolución, la expresión utilizada para convertir la frecuencia de los pulsos en velocidad de rotación corresponde a:
+
+\begin{equation}
+    \mathrm{RPM} = \frac{60f_p}{48}
+    \label{eq:rpm_pedrobot}
+\end{equation}
+
+Durante las pruebas realizadas mediante comandos de control enviados al STM32 se registraron diferentes frecuencias de pulsos mientras el motor se encontraba en movimiento. La Tabla~\ref{tab:pruebas_rpm} presenta dos de los valores registrados y su correspondiente conversión estimada a revoluciones por minuto.
+
+\begin{table}[H]
+    \centering
+    \caption{Estimación de velocidad de rotación a partir de los pulsos registrados durante las pruebas de movimiento.}
+    \label{tab:pruebas_rpm}
+    \small
+    \begin{tabular}{ccc}
+        \toprule
+        \textbf{Pulsos registrados} & \textbf{Frecuencia registrada} & \textbf{RPM estimadas} \\
+        \midrule
+        22 & 44Hz & 55.00 \\
+        31 & 62Hz & 77.50 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Los resultados permiten comprobar que la información proporcionada por la salida Signal puede utilizarse para estimar la velocidad de rotación del motor. Las velocidades presentadas corresponden a cálculos realizados a partir de las frecuencias registradas y del factor preliminar de pulsos por revolución, por lo que no constituyen mediciones independientes realizadas mediante un tacómetro.
+
+
+\subsubsection{Aplicación al sistema de locomoción diferencial}
+
+La información de velocidad de ambos motores constituye la base para la implementación del sistema de locomoción diferencial de Pedrobot. Al disponer de dos ruedas motrices controladas de manera independiente, será posible relacionar la velocidad de cada rueda con la velocidad lineal y angular de la plataforma \cite{siegwart_mobile}.
+
+La velocidad angular de cada rueda se puede obtener a partir de sus revoluciones por minuto mediante:
+
+\begin{equation}
+    \omega = \frac{2\pi \cdot \mathrm{RPM}}{60}
+\end{equation}
+
+A partir de esta magnitud y del radio de la rueda $r$, se obtiene su velocidad lineal:
+
+\begin{equation}
+    v = r\omega
+\end{equation}
+
+Considerando las velocidades lineales de las ruedas izquierda y derecha, representadas mediante $v_L$ y $v_R$, respectivamente, la velocidad lineal del robot se puede estimar mediante:
+
+\begin{equation}
+    v_{\mathrm{robot}} = \frac{v_R + v_L}{2}
+\end{equation}
+
+De manera similar, la velocidad angular del robot se obtiene mediante:
+
+\begin{equation}
+    \omega_{\mathrm{robot}} = \frac{v_R - v_L}{L}
+\end{equation}
+
+Donde $L$ representa la distancia entre los centros de las ruedas motrices.
+
+Estas relaciones permitirán utilizar la información adquirida desde los controladores BLDC para desarrollar mecanismos de control de desplazamiento y estimación de odometría. Para su implementación será necesario incorporar el radio efectivo de las ruedas, la distancia entre ellas y la información de velocidad con su correspondiente sentido de rotación.
+
+El trabajo realizado durante este periodo establece una primera base funcional para el control de los motores y la adquisición de información de realimentación. La implementación de un sistema de control de velocidad en lazo cerrado y su validación sobre la base móvil completa constituyen las siguientes etapas de integración.
+
+
+\subsection{Avances de implementación y pruebas de funcionamiento}
+\label{subsec:avances_implementacion}
+
+Se desarrollaron diferentes actividades orientadas a la actualización e implementación de la arquitectura de control de Pedrobot. Estas actividades comprendieron la definición de los componentes electrónicos, la elaboración de diagramas de conexión, la organización del cableado, la distribución energética y el desarrollo de software para la integración de los sensores y actuadores.
+
+Uno de los principales avances corresponde a la implementación del STM32F407ZGT6 como unidad de control de bajo nivel, reemplazando la plataforma Arduino Mega considerada inicialmente. Para ello se trabajó en la configuración de los periféricos del microcontrolador, la programación de sus interfaces y la incorporación de mecanismos de comunicación mediante USB CDC y micro-ROS.
+
+Como parte de las pruebas realizadas se verificó la compilación y carga del firmware en el microcontrolador, así como su reconocimiento mediante una interfaz serial USB. Posteriormente, se estableció la comunicación con el agente micro-ROS ejecutado mediante Docker en la ZED Box Orin.
+
+La identificación del nodo y la disponibilidad de los tópicos correspondientes a los sensores de proximidad permitieron comprobar la integración del STM32 dentro del entorno ROS 2 Humble.
+
+Para verificar la disponibilidad de los dispositivos y la comunicación con el microcontrolador se utilizaron herramientas del sistema operativo y comandos de ROS 2, entre ellos:
+
+\begin{verbatim}
+ls /dev/ttyACM*
+ros2 node list
+ros2 topic list
+ros2 topic info /sensors/us100/sensor1
+ros2 topic echo /sensors/us100/sensor1
+\end{verbatim}
+
+Estas herramientas permiten identificar la interfaz serial utilizada por el STM32, verificar la disponibilidad del nodo, consultar los tópicos registrados y observar la información publicada desde el microcontrolador.
+
+En las pruebas iniciales de integración se mantuvieron deshabilitados los motores BLDC, permitiendo verificar de manera independiente la comunicación mediante micro-ROS antes de habilitar los sistemas de movimiento. Las publicaciones obtenidas permiten comprobar el funcionamiento de la infraestructura de comunicación.
+
+Respecto al sistema de locomoción, se realizaron pruebas de control de un motor BLDC mediante el controlador JYQD-V7.3E2 y el STM32, verificando la generación de señales de movimiento y la adquisición de pulsos asociados a la rotación del motor.
+
+También se efectuó una calibración preliminar de la cantidad de pulsos por revolución de las ruedas, obteniendo un factor aproximado de 48 pulsos por revolución. Esta información permitió establecer un mecanismo inicial de estimación de velocidad de rotación a partir de las señales proporcionadas por el controlador.
+
+La Tabla~\ref{tab:estado_implementacion} resume los principales avances alcanzados durante el desarrollo de la arquitectura de control de Pedrobot.
+
+\begin{table}[H]
+    \centering
+    \caption{Estado de avance de la implementación de la arquitectura de control de Pedrobot.}
+    \label{tab:estado_implementacion}
+    \small
+    \begin{tabular}{L{4cm} L{6cm} L{3cm}}
+        \toprule
+        \textbf{Subsistema} & \textbf{Actividad desarrollada} & \textbf{Estado} \\
+        \midrule
+        Arquitectura electrónica & Actualización de componentes y distribución funcional de los dispositivos. & Diseño definido. \\ \hline
+        Conexiones y cableado & Elaboración de diagramas y selección de cables e interfaces. & Diseño definido. \\ \hline
+        Distribución energética & Organización de las líneas de 36V y 12V, reguladores y distribuidores. & Diseño definido. \\ \hline
+        ZED Box Orin & Configuración del entorno Ubuntu y ROS 2 Humble. & Entorno operativo. \\ \hline
+        STM32F407ZGT6 & Programación, compilación y carga del firmware. & Implementado. \\ \hline
+        Comunicación USB CDC & Reconocimiento y comunicación serial con el STM32. & Verificado. \\ \hline
+        Integración micro-ROS & Comunicación entre el cliente STM32 y el agente ejecutado en Docker. & Verificado. \\ \hline
+        Publicación de tópicos & Creación de doce tópicos de información sensorial. & Verificado. \\ \hline
+        Sensores de proximidad & Desarrollo de la adquisición y publicación de información. & Validado. \\ \hline
+        Control de motores BLDC & Generación de señales de control y pruebas individuales de movimiento. & Validado. \\ \hline
+        Realimentación de velocidad & Conteo de pulsos y estimación de velocidad de rotación. & Validación preliminar. \\ \hline
+        Integración de motores con ROS 2 & Definición de interfaces para la recepción de comandos y publicación de realimentación. & En desarrollo. \\ \hline
+        Locomoción diferencial & Definición del modelo de movimiento a partir de la velocidad de las ruedas. & Pendiente de validación. \\ \hline
+        Servomotores Dynamixel & Definición de conexiones TTL y sistema de alimentación. & Validado. \\ \hline
+        Integración general del robot & Montaje, conexión y funcionamiento coordinado de los diferentes subsistemas. & En desarrollo. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Los avances obtenidos permiten disponer de una arquitectura de control definida y de mecanismos iniciales de comunicación, adquisición de información y control de actuadores. Estos elementos constituyen la base necesaria para continuar con la integración física de los componentes dentro de la estructura de Pedrobot.
+
+Las siguientes actividades estarán orientadas a la integración simultánea de los dos motores BLDC, la publicación de información de velocidad mediante ROS 2, la implementación de mecanismos de control de locomoción y la verificación del sistema completo de distribución energética.
+
+Asimismo, será necesario continuar con la integración de los servomotores Dynamixel y la conexión con ROS 2, las interfaces de interacción y los dispositivos de percepción, con la finalidad de disponer de una plataforma que permita ejecutar de manera coordinada las aplicaciones de navegación, actuación e interacción social consideradas dentro del proyecto RUTAS 3.0.
+
+
+\section{Reporte de visita de Pablobot al Museo de la Recoleta}
+\label{sec:visita_pablobot}
+
+\subsection{Descripción de la visita}
+
+Como parte de las actividades del proyecto RUTAS 3.0, el 17 de noviembre de 2026 se realizó una nueva visita de Pablobot al Museo de la Recoleta, dando continuidad a las actividades de evaluación de la plataforma robótica Pepper en escenarios reales de interacción social.
+
+Estas visitas forman parte del proceso de evaluación del robot fuera del entorno de laboratorio, considerando las condiciones propias de un espacio cultural abierto al público. La presencia de Pablobot en el museo permite continuar con las actividades de interacción humano--robot y estudiar aspectos relacionados con su funcionamiento, autonomía energética y disponibilidad operativa durante las jornadas de atención a los visitantes.
+
+En periodos anteriores se implementaron herramientas de monitoreo y registro de información energética mediante ROS, las cuales permitieron analizar el comportamiento de la batería, la corriente eléctrica y los estados de carga y descarga del robot \cite{entregable2,entregable3}. Para la presente visita se consideran estos antecedentes como referencia para el análisis de su comportamiento energético esperado.
+
+
+\subsection{Análisis del comportamiento energético}
+
+El consumo energético constituye uno de los aspectos considerados durante las evaluaciones de Pablobot en el Museo de la Recoleta, debido a que la autonomía del robot condiciona la continuidad de sus actividades de interacción y funcionamiento.
+
+En los análisis realizados anteriormente se registraron diferentes condiciones de operación, incluyendo periodos de carga, descarga y funcionamiento mixto. Para establecer una referencia representativa del funcionamiento del robot mediante su batería, se consideran principalmente los periodos de descarga continua documentados en las Visitas 3 y 6 del entregable anterior \cite{entregable3}.
+
+La Tabla~\ref{tab:referencia_energetica_pablobot} presenta los valores históricos utilizados como referencia para el análisis energético.
+
+\begin{table}[H]
+    \centering
+    \caption{Valores históricos de referencia del comportamiento energético de Pablobot durante periodos de descarga.}
+    \label{tab:referencia_energetica_pablobot}
+    \small
+    \begin{tabular}{L{6cm}cc}
+        \toprule
+        \textbf{Parámetro} & \textbf{Visita 3} & \textbf{Visita 6} \\
+        \midrule
+        Corriente media de descarga & $-2.13$A & $-2.09$A \\ \hline
+        Tasa media de descarga & 6.35\%/h & 6.57\%/h \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.2cm}
+    {\small Fuente: Entregable 3 del proyecto RUTAS 3.0 \cite{entregable3}.}
+\end{table}
+
+Según los registros obtenidos en esta visita, se establece una corriente media de descarga referencial de aproximadamente 2.11A en valor absoluto, obtenida mediante el promedio de las corrientes.
+
+\begin{equation}
+    I_{\mathrm{ref}} = \frac{2.13+2.09}{2} = 2.11\mathrm{A}
+\end{equation}
+
+De manera similar, se obtiene una tasa media de descarga referencial de:
+
+\begin{equation}
+    r_{\mathrm{ref}} = \frac{6.35+6.57}{2} = 6.46\%/\mathrm{h}
+\end{equation}
+
+Considerando la capacidad energética nominal de 795Wh de la batería de Pepper, se puede establecer una estimación de la potencia media equivalente asociada a dicha tasa de descarga.
+
+\begin{equation}
+    P_{\mathrm{ref}} = \frac{6.46}{100}\times795 \approx 51.36\mathrm{W}
+    \label{eq:potencia_pablobot_ref}
+\end{equation}
+
+Este valor representa una aproximación basada en la variación porcentual de la batería y su capacidad energética nominal, por lo que no corresponde a una medición directa de potencia eléctrica durante la visita del robot Pepper.
+
+Para estimar el comportamiento energético durante diferentes intervalos de funcionamiento, se considera un escenario de descarga continua con una demanda equivalente a la referencia histórica obtenida.
+
+La disminución porcentual estimada de la batería se expresa mediante:
+
+\begin{equation}
+    \Delta B_{\mathrm{est}}(t) = 6.46t
+\end{equation}
+
+Mientras que la energía estimada asociada al funcionamiento del robot se obtiene mediante:
+
+\begin{equation}
+    E_{\mathrm{est}}(t) = P_{\mathrm{ref}}t
+\end{equation}
+
+Donde $t$ representa el tiempo de funcionamiento expresado en horas.
+
+La Tabla~\ref{tab:estimacion_energia_pablobot} presenta el comportamiento en referencia al funcionamiento continuo de Pablobot.
+
+\begin{table}[H]
+    \centering
+    \caption{Estimación del comportamiento energético de Pablobot.}
+    \label{tab:estimacion_energia_pablobot}
+    \small
+    \begin{tabular}{cccc}
+        \toprule
+        \textbf{Tiempo} & \textbf{Descarga} & \textbf{Batería restante} & \textbf{Energía} \\
+        \midrule
+        30min & 3.23\% & 96.77\% & 25.68Wh \\ \hline
+        1h & 6.46\% & 93.54\% & 51.36Wh \\ \hline
+        1.5h & 9.69\% & 90.31\% & 77.04Wh \\ \hline
+        2h & 12.92\% & 87.08\% & 102.71Wh \\ \hline
+        2.5h & 16.15\% & 83.85\% & 128.39Wh \\ \hline
+        3h & 19.38\% & 80.62\% & 154.07Wh \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+De acuerdo con el análisis realizado, una sesión de funcionamiento continuo de aproximadamente 2h representa una disminución de batería cercana al 13\% y una energía equivalente de aproximadamente 103W. Estos valores permiten disponer de una referencia para la planificación de las actividades de Pablobot en el museo.
+
+\subsection{Observaciones}
+
+La visita realizada durante el mes de noviembre permitió dar continuidad a las actividades del proyecto RUTAS 3.0 en el Museo de la Recoleta, manteniendo a Pablobot como plataforma de evaluación de las capacidades de interacción social en escenarios reales.
+
+Los datos energéticos disponibles proporcionan una referencia sobre la demanda eléctrica del robot durante periodos de funcionamiento continuo. Sin embargo, el consumo real puede variar dependiendo de la cantidad de desplazamientos, los movimientos de sus articulaciones, la interacción verbal, el procesamiento de información y los periodos de espera o recarga. El análisis realizado permite conservar una referencia cuantitativa del comportamiento energético de Pablobot.
+
+\section{Conclusiones}
+
+\begin{itemize}
+
+    \item Se actualizó la arquitectura de control de Pedrobot a partir del diseño electrónico desarrollado durante las etapas anteriores del proyecto RUTAS 3.0, estableciendo los componentes, interfaces de comunicación y mecanismos de interconexión necesarios para la construcción e integración de la plataforma robótica.
+
+    \item Se definieron los diagramas de conexión de la ZED Box Orin, Raspberry Pi 5, STM32F407ZGT6, sensores de proximidad, motores BLDC y servomotores Dynamixel, considerando los tipos de cables, conectores y señales requeridos para su funcionamiento. Esta organización proporciona una referencia técnica para el montaje y mantenimiento de los componentes dentro de la estructura del robot.
+
+    \item Se estableció la arquitectura de distribución energética de Pedrobot mediante dos baterías independientes de 36V y 12V, incorporando módulos de regulación, conversión y distribución de voltaje de acuerdo con los requerimientos de los diferentes subsistemas de procesamiento, percepción y actuación.
+
+    \item La incorporación del microcontrolador STM32F407ZGT6 en reemplazo del Arduino Mega permitió establecer una arquitectura de control de bajo nivel con mayores recursos de procesamiento y comunicación, facilitando la adquisición de información sensorial y el desarrollo de mecanismos de control de los motores BLDC.
+
+    \item Se logró establecer la comunicación entre el STM32 y la ZED Box Orin mediante micro-ROS, verificando la disponibilidad del nodo y de los doce tópicos correspondientes a los sensores US-100, VL53L0X y Sharp GP2Y0E03 dentro del entorno ROS 2 Humble. Esto permite disponer de una infraestructura de comunicación para integrar la información sensorial con las aplicaciones de alto nivel del robot.
+
+    \item Mediante la programación del STM32 y la utilización de los controladores JYQD-V7.3E2 se logró ejecutar movimientos de los motores BLDC, controlar su velocidad y sentido de giro, y adquirir pulsos asociados a su rotación. La calibración preliminar permitió establecer un factor de conversión de 48 pulsos por revolución, proporcionando una base para la estimación de velocidad y el desarrollo del sistema de locomoción diferencial de Pedrobot.
+
+    \item Las pruebas independientes de comunicación mediante micro-ROS y de control de los motores BLDC permitieron comprobar el funcionamiento de ambos mecanismos, estableciendo las bases de una arquitectura distribuida en la cual la ZED Box Orin gestiona las aplicaciones de alto nivel y el STM32 realiza las operaciones directamente relacionadas con los sensores y actuadores.
+
+    \item La visita de Pablobot al Museo de la Recoleta del 17 de noviembre de 2026 permitió dar continuidad a las actividades de evaluación del robot en escenarios reales de interacción social. A partir de los registros energéticos se estableció una referencia de descarga de aproximadamente 6.46\%/h y una potencia media equivalente de 51.36W bajo condiciones de funcionamiento continuo.
+
+    \item En conjunto, los avances desarrollados durante el presente periodo permiten consolidar la arquitectura electrónica y computacional de Pedrobot, estableciendo una infraestructura modular basada en ROS 2 y sistemas embebidos, y manteniendo la continuidad de las actividades de evaluación de las plataformas robóticas del proyecto RUTAS 3.0.
+
+\end{itemize}
+
+\renewcommand{\refname}{Referencias bibliográficas}
+\addcontentsline{toc}{section}{Referencias bibliográficas}
+
+\begin{thebibliography}{99}
+
+% INFORMES ANTERIORES DEL PROYECTO RUTAS
+
+\bibitem{entregable1}
+Equipo Técnico -- RUTAS 3. \textit{Descripción del scopus del metalenguaje para la representación semántica del conocimiento}. Universidad Católica San Pablo, Arequipa, Perú, marzo de 2026. Entregable 1.
+
+\bibitem{entregable2}
+Equipo Técnico -- Proyecto RUTAS. \textit{Plan de desarrollo y evaluación de actividad de Pablobot}. Universidad Católica San Pablo, Arequipa, Perú, abril de 2026. Entregable 2.
+
+\bibitem{entregable3}
+E. Cuadros. \textit{Informe de avance del proyecto RUTAS 3.0: Evaluación de Pablobot y Pedrobot}. Universidad Católica San Pablo, Arequipa, Perú, 2026. Entregable 3.
+
+% ROS 2 Y ARQUITECTURAS ROBÓTICAS
+
+\bibitem{ros2_macenski}
+S. Macenski, T. Foote, B. Gerkey, C. Lalancette y W. Woodall. ``Robot Operating System 2: Design, architecture, and uses in the wild''. \textit{Science Robotics}, vol. 7, núm. 66, eabm6074, 2022.
+
+\bibitem{ros2_humble}
+Open Robotics. \textit{ROS 2 Documentation: Humble Hawksbill}. Documentación técnica oficial de Robot Operating System 2, distribución Humble Hawksbill, 2022.
+
+% MICRO-ROS Y SISTEMAS EMBEBIDOS
+
+\bibitem{microros_belsare}
+K. Belsare et al. ``Micro-ROS''. En A. Koubaa (ed.), \textit{Robot Operating System (ROS): The Complete Reference}, vol. 7. Springer, Cham, 2023.
+
+\bibitem{microros_friedl}
+J. Friedl y M. Bader. ``A Modular and Configurable Architecture for ROS 2 Hardware Integration with micro-ROS''. \textit{ARW Proceedings}, vol. 25, núm. 1, pp. 121--122, 2025.
+
+\bibitem{microros_rclc}
+J. Staschulat, I. Lütkebohle y R. Lange. ``The rclc Executor: Domain-specific deterministic scheduling mechanisms for ROS applications on microcontrollers: work-in-progress''. \textit{2020 International Conference on Embedded Software (EMSOFT)}, IEEE, pp. 18--19, 2020.
+
+% PROTOCOLOS DE COMUNICACIÓN
+
+\bibitem{dds_xrce}
+Object Management Group (OMG). \textit{Data Distribution Service for Extremely Resource Constrained Environments (DDS-XRCE)}. Especificación técnica, versión 1.0, febrero de 2020.
+
+% MICROCONTROLADORES Y SISTEMAS EMBEBIDOS
+
+\bibitem{stm32_reference}
+STMicroelectronics. \textit{STM32F405/415, STM32F407/417, STM32F427/437 and STM32F429/439 Advanced Arm-Based 32-bit MCUs}. Reference Manual RM0090, revisión 22, 2026.
+
+\bibitem{stm32_cortex}
+STMicroelectronics. \textit{STM32 Cortex-M4 MCUs and MPUs Programming Manual}. Programming Manual PM0214, revisión 11, 2025.
+
+% ROBÓTICA MÓVIL Y LOCOMOCIÓN
+
+\bibitem{siegwart_mobile}
+R. Siegwart, I. R. Nourbakhsh y D. Scaramuzza. \textit{Introduction to Autonomous Mobile Robots}. Segunda edición, MIT Press, Cambridge, Massachusetts, 2011.
+
+\bibitem{krishnan_bldc}
+R. Krishnan. \textit{Permanent Magnet Synchronous and Brushless DC Motor Drives}. CRC Press, Taylor \& Francis Group, 2010.
+
+\end{thebibliography}
+
+\end{document}
