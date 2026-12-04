@@ -1,0 +1,811 @@
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-tabla]{babel}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\geometry{margin=2.5cm}
+\onehalfspacing
+\graphicspath{{figuras/}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\hypersetup{
+colorlinks=true, linkcolor=black, urlcolor=blue, citecolor=black }
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection.}{0.5em}{}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    {\LARGE Universidad Católica San Pablo \par}
+    \vspace{0.5cm}
+    {\large Proyecto RUTAS 3.0 \par}
+    \vspace{2cm}
+    {\LARGE\textbf{Informe de avance del proyecto RUTAS 3.0}\par}
+    \vspace{0.8cm}
+    {\large Evaluación de Pablobot y Pedrobot\par}
+    \vspace{1.5cm}
+    {\large Emil Cuadros\par}
+    \vfill
+    {\large 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Introducción}
+
+La Universidad Católica San Pablo (UCSP) desarrolla, a través del proyecto RUTAS, una línea de investigación centrada en el uso de robots sociales en escenarios reales de interacción con personas. A lo largo de sus distintas etapas, el proyecto ha integrado navegación, representación semántica del conocimiento e interacción humano--robot, ampliando progresivamente las capacidades necesarias para operar en espacios abiertos al público.
+
+En esta nueva etapa, denominada \textbf{RUTAS 3.0}, se continúa evaluando el comportamiento de Pablobot en escenarios reales y se incorporan nuevas plataformas, entre ellas Pedrobot. El presente informe reúne los avances obtenidos en las visitas de Pablobot al Museo de la Recoleta, el análisis de la conectividad electrónica de Pedrobot y la evolución de las interfaces de control del proyecto.
+
+\section{Antecedentes}
+
+Las evaluaciones previas de Pablobot permitieron establecer una primera línea base de su comportamiento energético durante la operación en el museo. Para ello se implementó una herramienta de monitoreo que registra de forma continua el porcentaje de batería, la corriente y el estado de carga o descarga reportado por el robot.
+
+En la última visita analizada en el trabajo previo se registraron 6573 muestras a lo largo de aproximadamente 1.89 horas. Durante ese periodo, Pablobot permaneció en descarga continua: la batería disminuyó de 100\% a 88\%, la corriente media fue de -2.13 A y la tasa media de descarga alcanzó aproximadamente 6.35\% por hora.
+
+Estos resultados se toman como referencia para comparar las visitas posteriores y determinar si el comportamiento energético se mantiene dentro de un patrón similar o si presenta variaciones asociadas con las condiciones de operación de cada jornada.
+
+\section{Análisis de visitas de Pablobot al Museo de la Recoleta}
+
+Para mantener una nomenclatura uniforme, las jornadas se identifican únicamente mediante un número secuencial. La \textbf{Visita 3} corresponde a la última jornada incluida en el análisis previo y se conserva como referencia. A partir de ella se incorporan las nuevas jornadas, denominadas Visitas 4, 5, 6 y 7.
+
+El análisis considera cuatro variables principales: duración del registro, porcentaje de batería, corriente eléctrica y estado de carga o descarga. Para complementar estas variables, la carga eléctrica acumulada se estima mediante la integración discreta de la corriente:
+
+\begin{equation}
+Q \approx \sum_{k=1}^{n} I_k \frac{\Delta t_k}{3600},
+\end{equation}
+
+donde $Q$ se expresa en Ah, $I_k$ representa la corriente medida en cada muestra y $\Delta t_k$ es el intervalo temporal correspondiente.
+
+\subsection{Consumo energético por visita}
+
+\subsubsection{Visita 3}
+
+La Visita 3 se utiliza como línea base porque corresponde al último registro analizado previamente. Se obtuvieron \textbf{6573 muestras} durante
+\textbf{6799.20 s}, equivalentes a aproximadamente \textbf{1.89 h}.
+
+Durante toda la sesión, el robot permaneció en estado de descarga. La batería disminuyó de \textbf{100\% a 88\%}, mientras que la corriente presentó un promedio de \textbf{-2.13 A}, una mediana de \textbf{-2.10 A}, un mínimo de
+\textbf{-3.02 A} y un máximo de \textbf{-1.84 A}. La integración de la
+corriente en valor absoluto corresponde aproximadamente a \textbf{4.02 Ah}.
+
+La tasa media de descarga observada fue:
+
+\begin{equation}
+r_{3} = \frac{12}{1.89} \approx 6.35\ \%/\mathrm{h}.
+\end{equation}
+
+Este comportamiento constituye una referencia útil de una sesión de operación continua con un consumo sostenido cercano a 2.1 A.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{visita_3_corriente.png}
+        \caption{Corriente registrada.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{visita_3_bateria.png}
+        \caption{Evolución de la batería.}
+    \end{subfigure}
+    \caption{Comportamiento energético de la Visita 3.}
+\end{figure}
+
+\subsubsection{Visita 4}
+
+En la Visita 4 se registraron \textbf{9160 muestras} durante
+\textbf{10072.21 s}, equivalentes a aproximadamente \textbf{2.80 h}. Sin
+embargo, el registro presenta un comportamiento que no permite realizar una estimación válida del consumo energético: el porcentaje de batería permanece fijo en \textbf{21\%}, la corriente se mantiene en \textbf{0.00 A} durante toda la sesión y el estado reportado permanece como \textit{charging}.
+
+Estos valores no deben interpretarse como ausencia real de consumo. La combinación de una sesión prolongada, un estado de carga permanente y una corriente exactamente nula indica que, para esta visita, la telemetría registrada no contiene suficiente información para cuantificar el consumo o la recarga del robot. Por ello, esta visita se conserva en el informe como un caso relevante para evaluar la confiabilidad del sistema de adquisición, pero no se utiliza para estimar autonomía ni tasa de descarga.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{visita_4_corriente.png}
+        \caption{Corriente registrada.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{visita_4_bateria.png}
+        \caption{Evolución de la batería.}
+    \end{subfigure}
+    \caption{Registro energético de la Visita 4.}
+\end{figure}
+
+\subsubsection{Visita 5}
+
+La Visita 5 registró \textbf{6551 muestras} durante \textbf{6761.15 s}, equivalentes a aproximadamente \textbf{1.88 h}. A diferencia de la Visita 3, esta sesión corresponde completamente a un periodo de carga.
+
+La batería se incrementó de \textbf{97\% a 100\%}. El cambio a 98\% se registró aproximadamente a los 677 s, mientras que el 100\% se alcanzó alrededor de los 1435 s. A partir de ese momento, el indicador permaneció en 100\% durante el resto de la sesión.
+
+La corriente media fue de \textbf{0.95 A}, con valores entre
+\textbf{0.71 A y 1.50 A}. Además, se observa una reducción progresiva de la
+corriente durante el proceso, estabilizándose alrededor de 0.79 A en la parte final del registro. La carga eléctrica integrada durante la sesión fue de aproximadamente \textbf{1.78 Ah}.
+
+Por tratarse de una sesión de carga, estos datos no son directamente comparables con la tasa de descarga de la Visita 3, pero aportan información sobre el comportamiento del sistema cuando el robot permanece conectado a su fuente de alimentación.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{visita_5_corriente.png}
+        \caption{Corriente registrada.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{visita_5_bateria.png}
+        \caption{Evolución de la batería.}
+    \end{subfigure}
+    \caption{Comportamiento energético de la Visita 5.}
+\end{figure}
+
+\subsubsection{Visita 6}
+
+La Visita 6 registró \textbf{7726 muestras} durante \textbf{7979.36 s}, equivalentes a aproximadamente \textbf{2.22 h}. A diferencia de las visitas anteriores, esta jornada contiene periodos claramente diferenciados de carga y descarga.
+
+La batería comenzó en \textbf{90\%}, alcanzó posteriormente el
+\textbf{100\%} y finalizó en \textbf{97\%}. Aproximadamente el
+\textbf{76.3\%} del tiempo registrado correspondió a carga y el
+\textbf{23.7\%} a descarga.
+
+Durante los periodos clasificados como carga, la corriente media fue de aproximadamente \textbf{1.92 A}. Durante los periodos de descarga, la corriente media fue de aproximadamente \textbf{-2.09 A}, valor muy cercano al observado en la Visita 3.
+
+El tramo final resulta especialmente útil para realizar una comparación directa. Después de alcanzar el 100\% de batería, el robot permanece en descarga durante aproximadamente \textbf{1645 s} y finaliza en 97\%. Esto equivale a una tasa aproximada de:
+
+\begin{equation}
+r_{6} \approx
+\frac{3}{1645/3600}
+\approx 6.57\ \%/\mathrm{h}.
+\end{equation}
+
+El valor es muy próximo a los 6.35\%/h obtenidos en la Visita 3. Aunque ambos periodos tienen duraciones diferentes, la semejanza entre sus corrientes medias de descarga y sus tasas porcentuales proporciona una referencia consistente para sesiones en las que el robot opera con una demanda eléctrica cercana a 2 A.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{visita_6_corriente.png}
+        \caption{Corriente registrada.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{visita_6_bateria.png}
+        \caption{Evolución de la batería.}
+    \end{subfigure}
+    \caption{Comportamiento energético de la Visita 6.}
+\end{figure}
+
+\subsubsection{Visita 7}
+
+En la Visita 7 se obtuvieron \textbf{5307 muestras} durante
+\textbf{5535.50 s}, equivalentes a aproximadamente \textbf{1.54 h}. El
+indicador porcentual de batería permaneció en \textbf{100\%} durante todo el registro; sin embargo, la corriente permite observar actividad eléctrica que no queda reflejada en el porcentaje de batería.
+
+Aproximadamente el \textbf{95\%} del tiempo fue clasificado como descarga. La corriente media durante estos periodos fue de aproximadamente
+\textbf{-0.39 A}. También se registró un intervalo corto de carga, de unos
+\textbf{276 s}, con una corriente media cercana a \textbf{0.11 A}.
+
+Considerando toda la sesión, la corriente media fue de aproximadamente
+\textbf{-0.36 A} y la carga neta integrada fue cercana a
+\textbf{-0.56 Ah}. Este nivel de corriente es considerablemente menor que el
+registrado durante las fases de descarga de las Visitas 3 y 6.
+
+Debido a que el porcentaje de batería no presentó cambios, no resulta adecuado calcular una tasa de descarga porcentual ni proyectar autonomía a partir de esta visita. En este caso, la corriente constituye el indicador más útil para caracterizar el comportamiento energético observado.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{visita_7_corriente.png}
+        \caption{Corriente registrada.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{visita_7_bateria.png}
+        \caption{Evolución de la batería.}
+    \end{subfigure}
+    \caption{Comportamiento energético de la Visita 7.}
+\end{figure}
+
+\subsection{Comparación global de los registros energéticos}
+
+La comparación entre las visitas evidencia que no todas las jornadas corresponden a un mismo estado operativo. Por este motivo, analizar únicamente la diferencia entre batería inicial y final puede llevar a interpretaciones incorrectas. En unas visitas se observa descarga continua, en otras carga continua y en otras una combinación de ambos estados.
+
+\begin{table}[H]
+\centering
+\caption{Resumen de los registros energéticos analizados.}
+\label{tab:resumen_visitas}
+\small
+\renewcommand{\arraystretch}{1.20}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{c c c c c l}
+\toprule
+\textbf{Visita} & \textbf{Duración} & \shortstack{\textbf{Batería}\\\textbf{inicial}} & \shortstack{\textbf{Batería}\\\textbf{final}} & \shortstack{\textbf{Corriente}\\\textbf{media}} & \shortstack{\textbf{Estado}\\\textbf{predominante}} \\
+\midrule
+3 & 1.89 h & 100\% & 88\% & -2.13 A & Descarga \\
+4 & 2.80 h & 21\% & 21\% & 0.00 A & Carga reportada \\
+5 & 1.88 h & 97\% & 100\% & 0.95 A & Carga \\
+6 & 2.22 h & 90\% & 97\% & 0.97 A & Mixto \\
+7 & 1.54 h & 100\% & 100\% & -0.36 A & Descarga \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Figura siguiente permite comparar la evolución porcentual de batería sin utilizar fechas de calendario. Se observa con claridad la descarga de la Visita 3, el registro constante de la Visita 4, el proceso de carga de la Visita 5, la combinación carga--descarga de la Visita 6 y la ausencia de variación porcentual en la Visita 7.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{comparativa_bateria_visitas.png}
+    \caption{Comparación de la evolución de batería entre las visitas analizadas.}
+\end{figure}
+
+La comparación de corriente media separada por estado operativo permite evitar que una visita con periodos de carga y descarga presente un promedio global poco representativo. En particular, la Visita 6 presenta una corriente media de descarga muy cercana a la de la Visita 3.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{comparativa_corriente_estado.png}
+    \caption{Corriente media según el estado de carga o descarga.}
+\end{figure}
+
+La proporción temporal de estados también muestra que las condiciones de medición cambiaron entre visitas. Las Visitas 3 y 7 fueron principalmente de descarga; la Visita 5 fue exclusivamente de carga; y la Visita 6 combinó ambas condiciones.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{comparativa_estados_visitas.png}
+    \caption{Distribución porcentual del tiempo según el estado operativo.}
+\end{figure}
+
+Para comparar únicamente periodos continuos de descarga con cambio visible en el porcentaje de batería, se consideran la Visita 3 y el tramo final de la Visita 6. Las tasas obtenidas son cercanas entre sí.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{comparativa_tasa_descarga.png}
+    \caption{Comparación de la tasa de descarga en periodos continuos comparables.}
+\end{figure}
+
+En conjunto, los resultados muestran la necesidad de segmentar cada registro de acuerdo con su estado real de operación antes de estimar autonomía o comparar consumos. La corriente resulta especialmente importante cuando el porcentaje de batería permanece constante o cuando el registro combina periodos de carga y descarga.
+
+\section{Análisis de conectividad electrónica de Pedrobot}
+
+La arquitectura electrónica de Pedrobot se divide en dos dominios de alimentación independientes. El primero utiliza una batería principal de \textbf{36 V y 40 Ah} y abastece las cargas de mayor potencia: los motores BLDC de la base y los ocho servomotores DYNAMIXEL. El segundo emplea una batería de \textbf{12 V y 20 Ah} destinada a los sistemas de cómputo, percepción e interfaz, entre ellos la ZED Box, la Raspberry Pi 5, las dos pantallas, la cámara ZED 2i, el RPLIDAR, el Arduino Mega y los dispositivos de audio.
+
+Esta separación no responde únicamente a la distribución de potencia. También busca reducir la propagación de transitorios y ruido eléctrico desde los motores hacia las líneas sensibles de USB, video, audio y procesamiento. Por ello, la referencia de masa entre ambos dominios debe resolverse de forma controlada: cuando una señal necesite una referencia común, la unión debe realizarse en un punto definido o, en las líneas más expuestas al ruido, mediante aislamiento galvánico.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{pedrobot_componentes.png}
+    \caption{Distribución interna de los principales componentes de Pedrobot.}
+    \label{fig:pedrobot_componentes}
+\end{figure}
+
+La Figura \ref{fig:pedrobot_componentes} permite ubicar físicamente los consumidores. La batería de 36 V se concentra en la base, junto con los motores BLDC y sus controladores; la batería de 12 V se ubica también en la zona inferior y desde ella se distribuye energía hacia el computador principal y los módulos instalados en el cuerpo y la cabeza. La Figura
+\ref{fig:pedrobot_distribucion} resume el flujo de alimentación considerado en
+el diseño.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{pedrobot_distribucion_energia.png}
+    \caption{Arquitectura de distribución de energía propuesta para Pedrobot.}
+    \label{fig:pedrobot_distribucion}
+\end{figure}
+
+\subsection{Dominio de 36 V: batería principal, tracción y actuadores}
+
+La batería principal tiene una capacidad nominal de \textbf{36 V / 40 Ah}, lo que representa aproximadamente:
+
+\begin{equation}
+E_{36} = 36\,\mathrm{V}\times 40\,\mathrm{Ah}=1440\,\mathrm{Wh}.
+\end{equation}
+
+Esta batería no debe conectarse directamente a todos los equipos simplemente por compartir la denominación ``36 V''. En particular, si el paquete es de ion-litio de diez celdas en serie, su tensión completamente cargada puede llegar a aproximadamente 42 V. Por ello, tanto la tensión máxima real de la batería como la química y el BMS deben verificarse antes del cierre del diseño. Las ramas destinadas a controladores BLDC deben incorporar regulación o una etapa de potencia cuya tensión de entrada admita el máximo real del paquete.
+
+\subsubsection{Motores BLDC de desplazamiento}
+
+Pedrobot emplea dos motores BLDC integrados en las ruedas de la base. De acuerdo con la caracterización realizada previamente sobre este conjunto, se trabaja con un intervalo de aproximadamente \textbf{250--350 W por motor}. Los controladores considerados son de la familia JYQD-V7 con sensores Hall. Como referencia, la variante JYQD-V7.3E3 se especifica para 12--36 V, 15 A y hasta 500 W, por lo que la variante exacta instalada debe comprobarse antes de conectar una batería cuya tensión máxima pueda superar 36 V.
+
+La conexión de cada motor se divide en tres grupos. Las fases U, V y W se cablean con tres conductores de silicona de \textbf{12 AWG}; los sensores Hall utilizan cinco conductores de \textbf{22--24 AWG} para 5 V, GND, Ha, Hb y Hc; y el control desde el Arduino Mega utiliza una manguera de cuatro a seis conductores de 22--24 AWG para PWM o referencia de velocidad, dirección,
+\textit{enable}, masa y, cuando la versión del controlador lo proporciona,
+señal de velocidad o FG.
+
+\begin{table}[H]
+\centering
+\caption{Escenarios eléctricos estimados para los dos motores BLDC.}
+\label{tab:bldc_consumo}
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{2.8cm} c c L{6.0cm}}
+\toprule
+\textbf{Escenario} & \textbf{Potencia total} & \textbf{Corriente a 36 V} & \textbf{Interpretación} \\
+\midrule
+Operación media de diseño & 500 W & 13.9 A & Aproximadamente 250 W por rueda durante desplazamiento sostenido en condiciones normales. \\
+Carga alta & 700 W & 19.4 A & Aproximadamente 350 W por rueda; representa una condición de mayor esfuerzo mecánico o aceleración. \\
+Límite teórico de controladores & Hasta 1080 W & Hasta 30 A & Referencia transitoria si ambos controladores alcanzan simultáneamente 15 A; no corresponde a consumo continuo. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Por lo tanto, el mazo principal de 36 V debe dimensionarse por encima del consumo medio. La hoja de cableado inicial consideraba 12 AWG para el troncal; sin embargo, al incorporar en la misma batería los BLDC y los DYNAMIXEL, se recomienda elevar el tramo \textbf{batería--distribución principal a 10 AWG} si la geometría de montaje lo permite. Los tramos cortos independientes hacia cada controlador pueden mantenerse en 12 AWG.
+
+\subsubsection{Servomotores DYNAMIXEL}
+
+La configuración actual contempla \textbf{seis MX-64AT} y \textbf{dos MX-106}: dos MX-64AT en el cuello/cabeza y, en cada brazo, dos MX-64AT junto con un MX-106 en el hombro. Para mantener un único bus TTL se presupone que los MX-106 utilizados son la variante \textbf{MX-106T}; si alguna unidad fuera MX-106R, sería necesario separar esa rama y utilizar RS-485.
+
+Para el cálculo se adopta una alimentación regulada de \textbf{12 V}. ROBOTIS indica una corriente de bloqueo de 4.1 A para el MX-64 a 12 V y de 5.2 A para el MX-106 a 12 V. Estos valores son de \textit{stall}; no representan el consumo continuo normal, pero son necesarios para dimensionar conductores, convertidores y protección.
+
+\begin{table}[H]
+\centering
+\caption{Demanda eléctrica máxima teórica de los DYNAMIXEL a 12 V.}
+\label{tab:dynamixel_stall}
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{Modelo} & \textbf{Cantidad} & \shortstack{\textbf{Corriente de}\\\textbf{bloqueo c/u}} & \shortstack{\textbf{Potencia}\\\textbf{c/u}} & \shortstack{\textbf{Máximo}\\\textbf{conjunto}} \\
+\midrule
+MX-64AT & 6 & 4.1 A & 49.2 W & 24.6 A / 295.2 W \\
+MX-106T & 2 & 5.2 A & 62.4 W & 10.4 A / 124.8 W \\
+\midrule
+\textbf{Total} & \textbf{8} & -- & -- & \textbf{35.0 A / 420 W} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Como el robot no mantiene todos los servos bloqueados simultáneamente, para el dimensionamiento funcional se consideran tres condiciones: una demanda media de diseño equivalente al 30\% de la corriente de bloqueo, una condición alta equivalente al 70\% y el bloqueo simultáneo únicamente como techo teórico. Estas dos primeras cifras son \textbf{factores de ingeniería}, no valores nominales publicados por ROBOTIS, y deberán sustituirse posteriormente por mediciones reales del robot.
+
+\begin{table}[H]
+\centering
+\caption{Escenarios de consumo considerados para los ocho DYNAMIXEL.}
+\label{tab:dynamixel_escenarios}
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{2.8cm} c c L{6.6cm}}
+\toprule
+\textbf{Escenario} & \textbf{Corriente a 12 V} & \textbf{Potencia} & \textbf{Interpretación de diseño} \\
+\midrule
+Operación media & 10.5 A & 126 W & Movimiento social, mantenimiento de postura y correcciones normales de las articulaciones. \\
+Carga alta & 24.5 A & 294 W & Varios ejes trabajando simultáneamente con una carga mecánica elevada. \\
+Bloqueo teórico & 35.0 A & 420 W & Límite utilizado únicamente para dimensionar protecciones y conductores; no representa operación continua. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El diagrama inicial divide los servos en dos ramas, cada una con tres MX-64AT y un MX-106. Esa agrupación requiere especial atención. Una rama de ese tipo puede alcanzar teóricamente:
+
+\begin{equation}
+I_{rama}=3(4.1)+5.2=17.5\,\mathrm{A}.
+\end{equation}
+
+El U2D2 Power Hub admite 3.5--24 V pero ROBOTIS especifica una corriente máxima de \textbf{10 A}. Por ello, las dos ramas representadas en la Figura
+\ref{fig:pedrobot_distribucion} son adecuadas como organización lógica y de
+datos, pero \textbf{no deben transportar por un solo Power Hub toda la corriente de cuatro servos en una condición de carga alta o bloqueo}.
+
+La implementación recomendada mantiene los U2D2 para comunicación, pero añade inyección de potencia en más puntos. Una distribución conservadora es utilizar cuatro grupos eléctricos: (1) dos MX-64AT de cabeza, máximo 8.2 A; (2) MX-106 de hombro izquierdo más un MX-64AT, máximo 9.3 A; (3) MX-106 de hombro derecho más un MX-64AT, máximo 9.3 A; y (4) los dos MX-64AT restantes de los brazos, máximo 8.2 A. El bus TTL puede seguir encadenado, pero la potencia debe entrar en paralelo mediante ramas protegidas, evitando que la corriente acumulada de cuatro actuadores circule por un único cable de señal/alimentación DYNAMIXEL.
+
+Para el convertidor principal de los servos se recomienda una salida regulada de 12 V capaz de entregar al menos \textbf{40 A / 480 W}; para conservar margen térmico y frente a movimientos simultáneos es preferible una capacidad del orden de \textbf{50 A / 600 W}, o bien dividir el sistema en dos convertidores independientes con protecciones por rama.
+
+\subsection{Dominio de 12 V: cómputo, percepción e interfaces}
+
+La segunda batería es de \textbf{12 V / 20 Ah}, equivalente a 240 Wh nominales. Su función es alimentar la electrónica de procesamiento y los periféricos, manteniéndolos separados de las cargas impulsivas de tracción y articulaciones. La ZED Box recibe una línea regulada de 12 V mediante cable de 16 AWG; para esta rama se reserva una capacidad de hasta 12 V/5 A, con el fin de conservar margen suficiente durante los picos de actividad del computador y sus periféricos USB.
+
+La Raspberry Pi 5 se alimenta mediante un módulo USB-C PD independiente. Para esta rama se adopta una referencia de \textbf{5 V/5 A}, por lo que el cable USB-C debe admitir 5 A y contar con \textit{E-marker}. También debe verificarse que el módulo PD utilizado ofrezca de forma explícita el perfil de 5 V/5 A; la potencia máxima anunciada por el convertidor no garantiza, por sí sola, que ese perfil esté disponible.
+
+La cámara ZED 2i recibe 5 V mediante USB 3.0 y se considera un consumo típico de 1.9 W, equivalente a aproximadamente 0.38 A. Para el RPLIDAR A3 se toma un intervalo de 450 a 600 mA a 5 V, es decir, cerca de 2.25--3 W. Aunque estas cargas son pequeñas frente a la ZED Box y las pantallas, sus líneas de alimentación y datos deben mantenerse estables y alejadas del ruido generado por los motores.
+
+Para los componentes sin una medición eléctrica individual disponible se utilizan reservas de diseño. La pantalla de 16 pulgadas se considera con un consumo medio cercano a 8.6 W a partir de la prueba previa de aproximadamente 1.72 A a 5 V y una reserva alta de 20 W. Para la pantalla de 9 pulgadas se utilizan 7.5 W como valor medio y 10 W como condición alta. Los parlantes con micrófono se presupuestan en conjunto en 4 W promedio y 10 W altos. Estos valores deben entenderse como \textbf{presupuesto de potencia} hasta disponer de instrumentación por rama.
+
+\begin{table}[H]
+\centering
+\caption{Presupuesto de potencia del dominio de 12 V.}
+\label{tab:consumo_12v}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{2.8cm} L{1.7cm} c c L{5.4cm}}
+\toprule
+\textbf{Equipo} & \textbf{Entrada} & \shortstack{\textbf{Consumo}\\\textbf{medio}} & \shortstack{\textbf{Carga}\\\textbf{alta}} & \textbf{Alimentación y comunicación} \\
+\midrule
+ZED Box Orin NX & 12 V & 25 W & 35 W & 12 V regulados con margen para el computador y sus periféricos USB. \\
+Raspberry Pi 5 & 5 V USB-C & 10 W & 25 W & Módulo PD independiente; cable USB-C de 5 A con E-marker. \\
+Pantalla táctil 16'' & 5 V USB-C & 8.6 W & 20 W & PD desde 12 V; video HDMI y control táctil USB desde la ZED Box. \\
+Pantalla táctil 9'' & 5 V USB-C & 7.5 W & 10 W & PD en la cabeza; video y control táctil desde la Raspberry Pi 5. \\
+ZED 2i & 5 V USB 3.0 & 1.9 W & 1.9 W & Cable USB 3.0 corto y apantallado hacia la ZED Box. \\
+RPLIDAR A3 & 5 V & 2.6 W & 3 W & 5 V y enlace USB o serial, según el adaptador. \\
+Arduino Mega & 5 V USB & 0.5 W & 1 W & Conexión USB-A a USB-B desde la ZED Box. \\
+2 parlantes/micrófonos & 5 V USB & 4 W & 10 W & Dos enlaces USB independientes en la cabeza. \\
+2 interfaces U2D2 & 5 V USB & 1 W & 2 W & USB desde la ZED Box; potencia de servos por rama externa. \\
+\midrule
+\textbf{Total estimado} & -- & \textbf{61.1 W} & \textbf{107.9 W} & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Considerando una eficiencia global aproximada del 90\% en las conversiones, la batería de 12 V entregaría cerca de \textbf{67.9 W / 5.7 A} durante una condición media y \textbf{119.9 W / 10.0 A} en una condición alta. Por este motivo, el troncal de 14 AWG definido en la hoja de cableado es adecuado para la longitud prevista de 0.45 m, siempre que incluya protección próxima a la batería y una distribución adecuada por ramas.
+
+\subsection{Cableado y conectores de potencia}
+
+La planificación de cableado estima aproximadamente \textbf{17.7 m} de cable interno, incluyendo la holgura de 15--20\% en los tramos móviles. A esa cifra se recomienda añadir todavía un 10--15\% de reserva para mantenimiento, reubicaciones y terminaciones. En cuello y brazos es indispensable utilizar alivio de tensión, funda trenzada o guía flexible y evitar radios de curvatura cerrados.
+
+\begin{table}[H]
+\centering
+\caption{Cableado de potencia y control de los actuadores de Pedrobot.}
+\label{tab:cableado_actuadores}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{2.9cm} L{2.2cm} L{1.7cm} L{2.0cm} L{4.8cm}}
+\toprule
+\textbf{Tramo} & \textbf{Cable} & \textbf{Longitud} & \textbf{Conector} & \textbf{Criterio de diseño} \\
+\midrule
+Batería 36 V $\rightarrow$ distribución & 10 AWG silicona & 0.45 m & XT90S & Troncal principal para demanda media, carga alta y transitorios. \\
+Distribución $\rightarrow$ controlador BLDC & 12 AWG & 0.35--0.65 m & XT60 & Una rama de potencia independiente por controlador. \\
+Controlador $\rightarrow$ motor BLDC & 3 $\times$ 12 AWG & 0.35 m & Trifásico & Fases U, V y W del motor. \\
+Sensores Hall BLDC & 5 $\times$ 22--24 AWG & 0.40 m & JST / arnés & 5 V, GND y señales Ha, Hb y Hc. \\
+Arduino $\rightarrow$ controlador & 4--6 $\times$ 22--24 AWG & 0.70 m & Señal & PWM o referencia de velocidad, DIR, EN, GND y FG. \\
+36 V $\rightarrow$ regulador DYNAMIXEL & 12 AWG & Según montaje & XT60 & Rama independiente hacia el convertidor de 12 V de los servos. \\
+12 V DYNAMIXEL $\rightarrow$ distribución & 12 AWG + inyección por grupos & 0.75 m base & XT60 / bornera & Potencia repartida en varias ramas para evitar sobrecargar un único Power Hub. \\
+Bus DYNAMIXEL TTL & 3P, 21--22 AWG & 0.25--0.35 m & JST 3P & Datos encadenados con holgura mecánica en cuello y brazos. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Cableado del dominio de cómputo y percepción de Pedrobot.}
+\label{tab:cableado_computo}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{3.2cm} L{2.4cm} L{1.8cm} L{2.2cm} L{4.3cm}}
+\toprule
+\textbf{Tramo} & \textbf{Cable} & \textbf{Longitud} & \textbf{Conector} & \textbf{Criterio de diseño} \\
+\midrule
+Batería 12 V $\rightarrow$ distribución & 14 AWG & 0.45 m & XT60 & Troncal para una demanda aproximada de 5.7 A media y 10 A alta. \\
+Distribución $\rightarrow$ ZED Box & 16 AWG & 0.35 m & DC con retención & Línea regulada de 12 V con margen de corriente. \\
+PD $\rightarrow$ Raspberry Pi 5 & USB-C 5 A & 0.55 m & USB-C & Cable con E-marker y perfil de 5 V/5 A. \\
+ZED 2i $\rightarrow$ ZED Box & USB 3.0 apantallado & 0.35 m & USB-C & Mantener separado de fases y controladores BLDC. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{XT90 y XT60}
+
+Para la batería de 36 V se recomienda sustituir el XT60 planteado inicialmente en el troncal por un \textbf{XT90 o, preferentemente, un XT90S antichispa}. El mayor margen de corriente del XT90 resulta más apropiado para la desconexión principal, mientras que la variante XT90S incorpora un contacto de precarga que reduce la chispa producida al conectar convertidores y controladores con capacitores de entrada. Además, este tipo de conector puede conseguirse mediante distribuidores nacionales o por importación, por lo que su adquisición es viable para el proyecto.
+
+El \textbf{XT60} se mantiene en las ramificaciones internas porque es más compacto y ofrece margen suficiente para las ramas individuales hacia controladores y convertidores. En el dominio de 12 V, cuya condición alta de diseño se encuentra alrededor de 10 A, este conector trabaja con un margen amplio. También es una opción práctica por su disponibilidad habitual en el mercado local de electrónica y aeromodelismo.
+
+La disposición recomendada es, por tanto, \textbf{XT90S en la desconexión principal de la batería de 36 V}, XT60 en sus ramales internos y de carga cuando la corriente del cargador lo permita, y XT60 en la salida principal de la batería de 12 V. Los conectores de carga deben ser independientes para cada batería y el cargador debe seleccionarse según la química y el BMS. El valor de 42 V solo corresponde, por ejemplo, a una batería de ion-litio 10S y no debe adoptarse sin verificar el paquete real.
+
+\subsection{Protección, puesta a tierra y compatibilidad electromagnética}
+
+Los fusibles deben colocarse lo más cerca posible de cada batería para que el cableado quede protegido incluso ante una falla antes de la distribución. Como valores de partida para validación se considera un fusible principal lento de aproximadamente 40 A en el dominio de 36 V, sujeto a la corriente continua y de corte del BMS, fusibles individuales de 15--20 A en cada controlador BLDC y protecciones independientes en la rama DYNAMIXEL. En 12 V, una protección principal del orden de 15 A cubre el consumo alto calculado con margen. Los valores definitivos deben coordinarse con las curvas de los fusibles, el BMS y la corriente admisible de los convertidores instalados.
+
+Las líneas de potencia de los motores y los tres conductores de fase deben recorrer rutas separadas de USB 3.x, TTL y señales de sensores. Cuando sea necesario cruzarlas, se recomienda hacerlo aproximadamente a 90 grados. Los cables USB de la ZED 2i, pantallas y audio deben ser cortos y apantallados. En las entradas de control de los JYQD resulta conveniente utilizar filtrado, protección contra transitorios y, si se observan reinicios o errores de comunicación, aislamiento entre Arduino y controladores.
+
+\subsection{Encoder y realimentación de los motores BLDC}
+
+Los sensores Hall presentes en los motores BLDC son suficientes para que el controlador realice la conmutación y también pueden proporcionar una primera estimación de velocidad. Si la variante JYQD empleada dispone de salida FG o
+\textit{speed pulse}, esta señal es preferible a intervenir directamente las
+líneas Hall, ya que entrega una salida ya acondicionada. Esta solución es útil para comenzar las pruebas, pero su resolución depende del número de pares de polos y no ofrece la precisión deseable para odometría fina a baja velocidad.
+
+Debido a que en las ruedas tipo \textit{hub} el eje permanece fijo mientras la carcasa de la rueda gira, se evaluaron encoders que puedan instalarse sin acoplar un eje externo. La Tabla \ref{tab:encoders_bldc} resume las opciones.
+
+\begin{table}[H]
+\centering
+\caption{Comparación de alternativas de encoder para los BLDC de Pedrobot.}
+\label{tab:encoders_bldc}
+\scriptsize
+\renewcommand{\arraystretch}{1.20}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{2.2cm} L{2.5cm} L{2.7cm} L{4.1cm} L{2.1cm}}
+\toprule
+\textbf{Opción} & \textbf{Señal / resolución} & \textbf{Ventaja mecánica} & \textbf{Limitación principal} & \textbf{Factibilidad} \\
+\midrule
+Hall internos / FG del JYQD & Pulsos dependientes del motor; salida FG cuando el controlador la incorpora & No requiere modificaciones mecánicas adicionales & Resolución limitada para odometría fina y dependencia de la variante del controlador & Inmediata; forma parte del sistema actual \\
+Broadcom AEDR-9920 & Incremental A/B/Index; 256 CPR base e interpolación & Sensor fijo y patrón reflectivo sobre la parte giratoria; adecuado para rueda tipo hub & Requiere diseñar el patrón o disco, controlar la separación y protegerlo de suciedad & Alta mediante importación \\
+AS5048A & Magnético absoluto de 14 bits & Sin contacto óptico y buena tolerancia a polvo o suciedad & Requiere un imán centrado y una alineación axial precisa & Alta mediante distribuidores internacionales \\
+AS5600 en módulo & Magnético absoluto; integración sencilla & Económico y apropiado para prototipos & Menor enfoque industrial y disponibilidad local variable & Media; depende del proveedor \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El \textbf{AEDR-9920} se mantiene como la primera opción para el encoder externo de las ruedas. Se trata de un encoder óptico reflectivo incremental de tres canales y su adquisición es viable mediante distribuidores internacionales con despacho a Perú. Para una rueda de aproximadamente 110 mm de diámetro, cuya circunferencia es de 345.6 mm, una configuración de 256 ciclos por vuelta con decodificación A/B en cuadratura produce 1024 cuentas por vuelta, equivalentes a cerca de \textbf{0.34 mm por cuenta}. Esta resolución es suficiente para una odometría detallada y puede incrementarse si la configuración final del encoder lo requiere.
+
+El AS5048A constituye una alternativa magnética de alta resolución cuando es posible instalar un imán perfectamente concéntrico con el eje de giro. Funciona a 3.3 o 5 V y ofrece una lectura angular absoluta de 14 bits. Sin embargo, para la geometría actual de la rueda tipo \textit{hub}, la solución reflectiva resulta más sencilla de integrar sobre una superficie rotativa sin añadir un eje mecánico adicional. Por ello, las primeras pruebas pueden realizarse con las señales Hall o FG ya disponibles y, una vez validada la mecánica, incorporar el AEDR-9920 para mejorar la odometría.
+
+\subsection{Balance energético preliminar de Pedrobot}
+
+Combinando las cargas anteriores puede estimarse el esfuerzo que debe soportar cada batería. Para la rama de DYNAMIXEL se considera una eficiencia del 90\% en la conversión 36 V a 12 V. En el escenario medio, los 126 W de los servos requieren aproximadamente 140 W desde la batería de 36 V; sumados a 500 W de tracción, el dominio alcanza alrededor de \textbf{640 W / 17.8 A}. En carga alta, 294 W de servos equivalen a unos 327 W en la entrada del convertidor y, sumados a 700 W de tracción, se obtienen aproximadamente
+\textbf{1027 W / 28.5 A}. Un caso simultáneo cercano al límite de ambos
+subsistemas podría superar 1.5 kW y 40 A, pero corresponde a un transitorio y no a un punto de operación continuo.
+
+\begin{table}[H]
+\centering
+\caption{Resumen de demanda y autonomía teórica por batería.}
+\label{tab:autonomia_pedrobot}
+\small
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{2.5cm} c L{2.2cm} c c L{3.0cm}}
+\toprule
+\textbf{Batería} & \textbf{Energía nominal} & \textbf{Escenario} & \textbf{Potencia} & \textbf{Corriente} & \shortstack{\textbf{Autonomía}\\\textbf{estimada}} \\
+\midrule
+36 V / 40 Ah & 1440 Wh & Medio activo & 640 W & 17.8 A & 1.8 h con 80\% utilizable \\
+36 V / 40 Ah & 1440 Wh & Carga alta & 1027 W & 28.5 A & 1.1 h con 80\% utilizable \\
+12 V / 20 Ah & 240 Wh & Medio & 67.9 W & 5.7 A & 2.8 h con 80\% utilizable \\
+12 V / 20 Ah & 240 Wh & Carga alta & 119.9 W & 10.0 A & 1.6 h con 80\% utilizable \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Estas autonomías son valores de diseño y no mediciones del robot terminado. Se ha considerado utilizable el 80\% de la energía nominal para evitar extrapolar hasta una descarga completa y se han incluido pérdidas de conversión en las ramas reguladas. En uso social real, la autonomía puede ser mayor cuando los motores BLDC permanecen detenidos y los brazos trabajan de forma intermitente, o menor si el robot se desplaza de manera continua y sostiene varios ejes con carga elevada.
+
+\subsection{Configuración eléctrica recomendada}
+
+A partir del análisis realizado, la arquitectura mantiene las dos baterías planteadas, pero introduce cuatro ajustes importantes. Primero, el conector y cable principal de 36 V deben pasar a XT90S y 10 AWG, dejando XT60/12 AWG para las ramas. Segundo, la tensión de los DYNAMIXEL debe regularse a 12 V y su potencia no debe concentrarse en solo dos Power Hub de 10 A; la alimentación se debe inyectar en varios grupos protegidos. Tercero, el dominio de 12 V mantiene 14 AWG en el troncal, una línea regulada robusta para la ZED Box y convertidores PD independientes para la Raspberry Pi y las pantallas. Finalmente, la odometría puede comenzar utilizando Hall/FG de los BLDC, pero el encoder AEDR-9920 se plantea como realimentación externa de mayor resolución para la versión final.
+
+Esta distribución permite que el sistema de potencia sea coherente con el cableado físico ya planificado, pero incorpora margen de corriente, separación entre cargas ruidosas y sensibles, conectores adecuados y una ruta clara para instrumentar posteriormente corriente, tensión y consumo de cada subsistema.
+
+
+\section{Interfaz de control de Pedrobot}
+
+El desarrollo de la interfaz de control de Pedrobot se plantea como parte de una modernización progresiva de las herramientas de operación empleadas dentro del proyecto RUTAS 3.0. El punto de partida de este proceso es la interfaz utilizada con Pablobot, cuya evolución permite identificar tanto las capacidades que deben conservarse como las limitaciones que conviene superar para disponer de una plataforma común de control para los diferentes robots del proyecto.
+
+\subsection{Interfaz de escritorio utilizada con Pablobot}
+
+La interfaz original de Pablobot fue desarrollada en Python utilizando
+\texttt{Tkinter}. Su archivo principal, \texttt{menu5.py}, construye una ventana
+de escritorio y enlaza directamente los botones visibles con funciones implementadas en los módulos \texttt{Actuators}, \texttt{Perception} y
+\texttt{Process}. De esta manera, la interfaz funciona principalmente como un
+panel de ejecución de acciones de alto nivel sobre el robot.
+
+Entre las acciones disponibles se encuentran el saludo, presentación de una imagen en la tableta, reconocimiento o representación de emociones a partir de imagen y voz, ejecución de SLAM, navegación, desplazamiento, chat fuera de línea y en línea y activación de la tableta. Adicionalmente, la ventana incorpora controles para cambiar el estado autónomo del robot, despertar o detener la plataforma, modificar el color de los ojos, seleccionar emociones y enviar un texto libre para que Pablobot lo reproduzca mediante voz.
+
+El programa organiza quince opciones principales y utiliza una subventana
+\texttt{Toplevel} para agrupar pruebas adicionales, entre ellas animaciones,
+captura de imagen, grabación de audio, lectura de sensores, bienvenida y secuencias de discurso utilizadas durante las visitas al museo. La Figura
+\ref{fig:interfaz_tkinter} muestra la distribución visual de esta interfaz.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{interfaz_pablobot_tkinter.png}
+    \caption{Interfaz de escritorio utilizada para el control de Pablobot.}
+    \label{fig:interfaz_tkinter}
+\end{figure}
+
+Desde el punto de vista funcional, esta solución permitió concentrar en una sola ventana gran parte de las acciones necesarias durante las pruebas de Pablobot. Sin embargo, su arquitectura se encuentra fuertemente vinculada al equipo donde se ejecuta. El uso de \texttt{Tkinter}, llamadas directas a módulos locales y procesos del sistema operativo hace que la interfaz dependa de la configuración del computador de operación.
+
+También se observa una convivencia entre tecnologías de distintas generaciones. La ventana principal utiliza sintaxis y librerías propias de Python 2, mientras que algunas funciones lanzan procesos externos mediante Python 3. Esta combinación fue útil para mantener compatibilidad con componentes heredados de Pepper y ROS, pero incrementa la complejidad de mantenimiento y dificulta la evolución hacia una plataforma común para varios robots.
+
+\subsection{Migración de Pablobot hacia una interfaz web}
+
+Como siguiente etapa se desarrolló una versión web de la interfaz, conservando la mayor parte de las funciones de operación de Pablobot pero reorganizándolas en un panel de control moderno. La nueva interfaz separa la presentación visual de la lógica de comunicación con el robot: el operador interactúa con un frontend web, mientras que un backend recibe las solicitudes y ejecuta las acciones correspondientes sobre Pablobot.
+
+En el proyecto actual, el frontend se estructura mediante archivos
+\texttt{App.jsx}, \texttt{main.jsx} e \texttt{index.css}, con React como base de
+la interfaz y Vite como entorno de desarrollo y construcción. El backend se ejecuta sobre Python 3 y utiliza Flask junto con Flask-CORS. La estructura incluye además los archivos \texttt{server.py} y \texttt{enlace.py}, que separan la capa web de la lógica encargada de enlazar los comandos con el robot. Esta organización representa un cambio importante respecto al modelo monolítico de la ventana de escritorio.
+
+La Figura \ref{fig:interfaz_web_pablobot} muestra el estado actual de la migración. En ella se aprecia una cabecera general del proyecto, selección del robot, información sobre el vínculo entre servidor y plataforma, acciones principales de Pablobot y módulos de control específicos como estado del robot, color de ojos y emociones.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{interfaz_pablobot_web.png}
+    \caption{Migración de la interfaz de Pablobot hacia un entorno web interactivo.}
+    \label{fig:interfaz_web_pablobot}
+\end{figure}
+
+La versión web no replica de forma literal la disposición anterior. En lugar de presentar todas las funciones como una matriz uniforme de botones, agrupa las acciones de acuerdo con su propósito. Por ejemplo, las acciones generales se presentan en la parte superior y las funciones asociadas al estado, expresión y comportamiento del robot se organizan en bloques independientes. Esta separación facilita la lectura de la interfaz y permite incorporar nuevos módulos sin sobrecargar visualmente una sola ventana.
+
+\subsection{Importancia de una interfaz web y responsiva}
+
+La migración a una aplicación web no responde únicamente a un cambio estético. Su principal ventaja es desacoplar el dispositivo utilizado por el operador de la computadora que mantiene la comunicación directa con el robot. Mientras el servidor permanezca accesible dentro de la red autorizada, la interfaz puede abrirse desde un navegador compatible y adaptarse a diferentes resoluciones de pantalla.
+
+El diseño responsivo permite que los bloques de información, botones y paneles se redistribuyan de acuerdo con el espacio disponible. Esto resulta importante en actividades de campo, donde el operador puede utilizar una computadora portátil, una tableta u otro dispositivo sin requerir una interfaz de escritorio instalada específicamente para cada equipo.
+
+Además, el modelo web facilita varios aspectos relevantes para RUTAS 3.0:
+
+\begin{itemize}
+    \item separar la interfaz gráfica de los componentes que se comunican con el robot;
+    \item mantener el backend en Python 3, evitando que la nueva capa visual dependa de Python 2;
+    \item incorporar nuevos robots sin crear una aplicación independiente para cada plataforma;
+    \item reutilizar componentes visuales para estado, energía, navegación, sensores y consola;
+    \item centralizar registros de acciones, errores y eventos de comunicación;
+    \item actualizar la interfaz sin modificar directamente los módulos internos de cada robot;
+    \item facilitar futuras funciones de autenticación y control de acceso cuando la plataforma se utilice fuera de una red de pruebas.
+\end{itemize}
+
+\subsection{Herramientas utilizadas en la nueva arquitectura}
+
+La Tabla \ref{tab:comparacion_interfaces} resume el cambio tecnológico entre la interfaz original y la nueva implementación web.
+
+\begin{table}[H]
+\centering
+\caption{Comparación entre la interfaz original y la arquitectura web actual.}
+\label{tab:comparacion_interfaces}
+\small
+\renewcommand{\arraystretch}{1.20}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{3.0cm} L{5.2cm} L{5.2cm}}
+\toprule
+\textbf{Componente} & \textbf{Interfaz original} & \textbf{Interfaz web} \\
+\midrule
+Capa visual & Aplicación de escritorio desarrollada con Tkinter & Interfaz web basada en React, JSX y CSS \\
+Lenguaje principal & Python 2 & JavaScript/JSX en el frontend y Python 3 en el backend \\
+Servidor & No existe una capa de servidor independiente & Flask como capa de servicio entre la interfaz y el robot \\
+Comunicación & Los botones llaman directamente a funciones locales & El frontend envía solicitudes al backend, que ejecuta las acciones correspondientes \\
+Construcción del frontend & No aplica & Vite \\
+Dispositivo de operación & Computador con entorno gráfico y dependencias instaladas & Navegador compatible dentro de la red autorizada \\
+Organización visual & Ventana principal y subventanas Tkinter & Paneles y módulos reutilizables organizados por función \\
+Escalabilidad & Enfocada principalmente en Pablobot & Diseñada para incorporar varios robots dentro de RUTAS 3.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La arquitectura actual distribuye las responsabilidades de forma más clara. React permite construir componentes visuales reutilizables; Vite agiliza el desarrollo y la construcción del frontend; Flask actúa como servidor para recibir las solicitudes de la interfaz; y Python 3 permite reutilizar o adaptar la lógica de comunicación con los robots. Cuando frontend y backend se ejecutan como servicios separados, Flask-CORS gestiona el intercambio permitido entre ambos.
+
+Esta combinación permite que los componentes heredados que todavía dependan de ROS, NAOqi u otras bibliotecas específicas permanezcan encapsulados detrás de la capa de comunicación, evitando que esas dependencias condicionen directamente el diseño visual de la nueva interfaz.
+
+\subsection{Nueva interfaz web unificada para los robots de RUTAS 3.0}
+
+La evolución de la interfaz no termina en la migración de Pablobot desde Tkinter hacia una aplicación web. El siguiente paso consiste en construir una
+\textbf{plataforma de control común para los robots del proyecto RUTAS 3.0},
+de modo que el operador no tenga que utilizar una aplicación diferente para cada plataforma. La propuesta visual desarrollada conserva una estructura estable y modifica los controles internos de acuerdo con las capacidades del robot seleccionado.
+
+La Figura \ref{fig:interfaz_unificada_general} resume esta propuesta. La pantalla utiliza una barra lateral permanente para los módulos principales y una barra superior para seleccionar el robot, identificar la red utilizada y verificar el estado de conexión. En el diseño se consideran, como ejemplo, Pedrobot, Pablobot y Alice. La selección no representa únicamente un cambio de nombre: debe cargar el perfil de capacidades, sensores, articulaciones y servicios disponibles para la plataforma seleccionada.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{interfaz_unificada_rutas.png}
+    \caption{Propuesta general de la interfaz web unificada para los robots de RUTAS 3.0.}
+    \label{fig:interfaz_unificada_general}
+\end{figure}
+
+A diferencia de la interfaz original de Pablobot, en la que las funciones se presentaban principalmente como una matriz de botones, la nueva propuesta organiza las tareas por \textbf{módulos funcionales}. Esta organización es importante porque permite que un mismo esquema visual se mantenga al cambiar de robot, mientras el contenido de cada módulo se adapta a la plataforma activa. Las secciones principales son: Estado, Navegación, Diálogo, Detección de emociones y Articulaciones.
+
+\subsubsection{Estructura común, selección de robot y conexión}
+
+La parte superior de la interfaz se mantiene visible independientemente del módulo que se esté utilizando. El operador dispone de un selector de robot, un indicador del medio de comunicación y un estado de conexión. Esto permite confirmar, antes de ejecutar cualquier orden, qué plataforma está activa y si el servidor mantiene comunicación con ella.
+
+La Figura \ref{fig:interfaz_selector} muestra este principio de funcionamiento. El selector constituye el punto central de la arquitectura multi-robot: al cambiar de plataforma, el frontend debe solicitar al servidor el perfil del robot y habilitar únicamente las funciones compatibles. De esta manera, por ejemplo, una función asociada a la tableta de Pablobot no tendría que aparecer en un robot que no disponga de ese dispositivo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{interfaz_unificada_selector.png}
+    \caption{Cabecera común con selección de robot, medio de comunicación y estado de conexión.}
+    \label{fig:interfaz_selector}
+\end{figure}
+
+En el lateral izquierdo se plantea un menú persistente con acceso a los cinco módulos principales. La navegación lateral evita concentrar todas las acciones en una sola pantalla y facilita que cada módulo disponga del espacio necesario para presentar información, controles y telemetría sin sobrecargar al operador.
+
+\subsubsection{Estado del robot}
+
+El módulo \textbf{Estado} funciona como la vista de diagnóstico general. Su objetivo es responder rápidamente tres preguntas: si el robot se encuentra listo para operar, cuál es su condición energética y qué subsistemas se encuentran disponibles.
+
+La propuesta mostrada en la Figura \ref{fig:interfaz_estado} se divide en cuatro grupos. En la parte superior aparecen acciones generales de operación, como \textit{Sleep}, \textit{Wake Up}, \textit{Disable} y
+\textit{Autonomous}. Debajo se presenta el bloque energético, con porcentaje de
+batería y campos para tensión, corriente, temperatura, tiempo restante y estado de carga. También se reserva un control independiente para el volumen.
+
+En paralelo se muestran dos áreas de diagnóstico. La primera corresponde a las articulaciones o servos y permite visualizar el valor actual de cada eje. La segunda corresponde a los sensores disponibles. En el diseño de referencia de Pedrobot se consideran LIDAR, cámaras, sensores de distancia, sensores láser y sensores Sharp, mostrando para cada elemento su disponibilidad o lectura.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{interfaz_unificada_estado.png}
+    \caption{Diseño de referencia del módulo Estado para Pedrobot dentro de la interfaz unificada.}
+    \label{fig:interfaz_estado}
+\end{figure}
+
+Los valores numéricos visibles en esta figura deben entenderse como
+\textbf{valores de diseño utilizados para representar la interfaz}, y no como
+mediciones obtenidas durante una prueba. Cuando el módulo se conecte con la plataforma real, estos campos deberán actualizarse a partir de la telemetría del robot seleccionado.
+
+\subsubsection{Navegación}
+
+El módulo \textbf{Navegación} concentra las funciones relacionadas con movimiento, percepción espacial y desplazamiento autónomo. La propuesta se muestra en la Figura \ref{fig:interfaz_navegacion}.
+
+La sección está dividida en dos áreas principales. A la izquierda se plantea una visualización de cámara en vivo, acompañada por controles manuales de movimiento, botones direccionales y un regulador de velocidad. Estos controles permiten realizar maniobras directas cuando sea necesario intervenir durante una prueba o posicionar el robot antes de iniciar una rutina autónoma.
+
+A la derecha se reserva un área para el mapa o SLAM en tiempo real. En ella se representa la posición del robot, la ruta planificada, el destino y los obstáculos detectados. Esta distribución permite observar simultáneamente lo que percibe el robot y su representación espacial, evitando abrir aplicaciones independientes para teleoperación y visualización del mapa.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\textwidth]{interfaz_unificada_navegacion.png}
+    \caption{Diseño de referencia del módulo Navegación: cámara, teleoperación y mapa/SLAM.}
+    \label{fig:interfaz_navegacion}
+\end{figure}
+
+La arquitectura debe permitir que este módulo sea dinámico. Si un robot solo admite desplazamiento manual, se mostrarán únicamente esos controles; si dispone de SLAM y navegación autónoma, se habilitarán adicionalmente las herramientas de mapa, localización y planificación de rutas.
+
+\subsubsection{Diálogo e interacción verbal}
+
+El módulo \textbf{Diálogo} agrupa las funciones que anteriormente estaban distribuidas entre varios botones de la interfaz de Pablobot. Como se observa en la Figura \ref{fig:interfaz_dialogo}, la propuesta contempla ejecución de un diálogo, ingreso de texto libre para ser reproducido por el robot y carga de archivos de texto con discursos o contenidos predefinidos.
+
+También se consideran dos modos de conversación: un \textit{Chat AI}, pensado para los servicios de interacción apoyados en modelos de lenguaje o servicios inteligentes, y un \textit{Chat offline}, destinado a funciones que puedan operar localmente o sin depender de una conexión externa. Esta separación es especialmente útil en visitas y demostraciones, donde la disponibilidad de Internet no siempre puede garantizarse.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.46\textwidth]{interfaz_unificada_dialogo.png}
+    \caption{Diseño de referencia del módulo Diálogo de la nueva interfaz.}
+    \label{fig:interfaz_dialogo}
+\end{figure}
+
+Para Pablobot, este módulo puede vincularse con las funciones de síntesis de voz, discursos, chat y contenidos mostrados en su tableta. En Pedrobot u otros robots, el mismo módulo utilizará únicamente los recursos de salida y entrada disponibles en cada plataforma.
+
+\subsubsection{Detección de emociones}
+
+El módulo \textbf{Detección de emociones} separa explícitamente los canales de imagen y voz. La Figura \ref{fig:interfaz_emociones} plantea controles para activar o desactivar la cámara utilizada en el análisis facial y el canal de voz utilizado para el análisis de audio.
+
+La interfaz reserva un espacio para visualizar el rostro detectado y otro para representar la señal de voz. Los resultados de cada proceso se muestran de forma independiente, permitiendo conocer si la estimación proviene de la imagen o de la voz. Esta separación mejora la interpretación de los resultados y facilita las pruebas individuales de cada módulo de percepción.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.60\textwidth]{interfaz_unificada_emociones.png}
+    \caption{Diseño de referencia del módulo de detección de emociones por imagen y voz.}
+    \label{fig:interfaz_emociones}
+\end{figure}
+
+En una implementación multi-robot, esta sección deberá adaptarse a las fuentes de percepción disponibles. Un robot sin cámara o sin micrófono no debe mostrar controles que no puede ejecutar, mientras que una plataforma con varios sensores puede ofrecer la selección de la fuente a utilizar.
+
+\subsubsection{Articulaciones y secuencias de movimiento}
+
+El módulo \textbf{Articulaciones} proporciona una forma visual de controlar los ejes o servomotores del robot. La propuesta de la Figura
+\ref{fig:interfaz_articulaciones} utiliza controles deslizantes acompañados por
+el valor angular de cada articulación y una representación del robot para facilitar la interpretación del movimiento.
+
+Además del control individual, la interfaz incluye acciones para
+\textbf{grabar un movimiento}, \textbf{reproducirlo} y
+\textbf{guardar una secuencia}. Este planteamiento resulta útil para crear
+saludos, gestos, demostraciones o movimientos repetitivos sin tener que programar manualmente cada secuencia desde el código fuente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{interfaz_unificada_articulaciones.png}
+    \caption{Diseño de referencia del módulo Articulaciones y gestión de secuencias.}
+    \label{fig:interfaz_articulaciones}
+\end{figure}
+
+Los nombres y cantidad de articulaciones también deben generarse a partir del perfil del robot. Pedrobot puede presentar ejes de cabeza, hombros, brazos, codos y muñecas, mientras que Pablobot debe utilizar las articulaciones y servicios expuestos por Pepper. Por tanto, el frontend mantiene la misma lógica visual, pero el backend proporciona la configuración específica de cada plataforma.
+
+\subsubsection{Diseño responsivo y adaptación entre plataformas}
+
+La propuesta se concibe como una interfaz \textbf{responsiva}. En una pantalla amplia los paneles pueden presentarse de forma paralela, como ocurre en las figuras anteriores; en una tableta o ventana de menor tamaño, las tarjetas deben reorganizarse verticalmente y el menú lateral puede contraerse. Esta característica es una diferencia importante respecto a la aplicación Tkinter, cuyo tamaño y distribución dependen directamente de la ventana de escritorio.
+
+El valor principal de la nueva interfaz no radica únicamente en su apariencia, sino en la separación entre una \textbf{capa visual común} y los
+\textbf{adaptadores específicos de cada robot}. Estado, navegación, diálogo,
+emociones y articulaciones se mantienen como conceptos comunes, mientras que las acciones concretas, sensores y parámetros se obtienen del robot seleccionado. Esto permite incorporar nuevas plataformas a RUTAS 3.0 sin tener que diseñar nuevamente toda la aplicación de control.
+
+\subsection{Registro de comandos e integración con el análisis de visitas}
+
+La nueva arquitectura web también permite incorporar de forma sistemática el registro de cada interacción realizada desde la interfaz. Para cada comando se propone almacenar, como mínimo, el robot seleccionado, la sesión o número de visita, la marca temporal, el módulo, la acción ejecutada y el resultado de la operación.
+
+Este registro permitirá calcular automáticamente cuántas veces fue utilizado cada comando durante una visita y relacionar posteriormente esos eventos con las mediciones de corriente y batería. De esta forma, el análisis de consumo energético puede complementarse con información operativa y ayudar a estudiar si determinadas secuencias de navegación, interacción, voz o movimiento coinciden con variaciones observadas en la demanda eléctrica.
+
+En términos generales, la transición desde la interfaz Tkinter de Pablobot hacia una plataforma web constituye no solo una actualización tecnológica, sino la base para disponer de un sistema de operación homogéneo, extensible y trazable para los robots que forman parte de RUTAS 3.0.
+
+\end{document}
